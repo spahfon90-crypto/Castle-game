@@ -682,6 +682,266 @@
   @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .setup-card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px}
   .setup-card h3{margin:0 0 10px;font-size:1.05rem}
+
+  /* ===== شاشة مرحلة كاملة تتابع الحدث ===== */
+  .phase-strip{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);margin-top:12px}
+  .phase-strip-main{flex:1;min-width:0}
+  .phase-strip .phase-title{font-size:1.25rem}
+  .phase-strip-side{display:flex;flex-direction:column;gap:8px;align-items:stretch;flex:none;max-width:300px}
+  .phase-strip .btn-row{margin-top:0}
+  .strip-toggle{align-self:flex-end;background:none;border:none;color:var(--muted);font-weight:900;font-size:.82rem;padding:2px 4px;min-height:32px;text-decoration:underline}
+  .drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(380px,94vw);z-index:58;background:var(--panel2);border-inline-start:3px solid var(--stone-line);box-shadow:0 0 40px rgba(0,0,0,.4);overflow-y:auto;overscroll-behavior:contain;padding:14px 14px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-112%);transition:transform .32s ease;visibility:hidden}
+  [dir="rtl"] .drawer{transform:translateX(-112%)}
+  .drawer.open{transform:translateX(0);visibility:visible}
+  .drawer-head{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;gap:10px;background:var(--panel2);padding:14px 0 10px;margin:-14px 0 4px}
+  .drawer-head h3{flex:1;margin:0;font-family:"Amiri",serif;font-size:1.35rem}
+  .drawer .card{margin-bottom:12px}
+  .drawer-backdrop{position:fixed;inset:0;z-index:57;background:rgba(20,14,4,.55)}
+  .focus-bar{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}
+  .focus-nav{flex:none;background:var(--panel);color:var(--ink);border:2px solid var(--stone-line);border-radius:12px;padding:6px 12px;font-weight:900;font-size:.92rem}
+  .focus-nav:hover:not(:disabled){border-color:var(--gold)}
+  .focus-nav:disabled{opacity:.4;cursor:not-allowed}
+  .focus-chips{flex:1;display:flex;gap:6px;justify-content:center;min-width:0}
+  .focus-chip{flex:1;max-width:110px;background:var(--panel);color:var(--muted);border:2px solid var(--line);border-radius:12px;padding:4px 2px;font-weight:900;line-height:1.25;min-height:48px}
+  .focus-chip b{display:block;font-size:1.05rem;color:var(--ink)}
+  .focus-chip small{display:block;font-size:.72rem;font-weight:800}
+  .focus-chip.current{border-color:var(--gold);background:linear-gradient(180deg,var(--panel),var(--panel2));box-shadow:0 0 0 3px rgba(242,201,76,.4);color:var(--ink)}
+  .focus-chip.done{border-color:var(--green)}
+  .focus-chip.attacker-at{border-color:#e23b3b}
+  .focus-chip.attacker-at small{color:#c0392b}
+  .focus-flash{position:absolute;top:16%;inset-inline:0;margin:auto;width:max-content;max-width:92%;z-index:20;pointer-events:none;background:rgba(36,20,7,.88);color:#ffe9b0;border:2px solid var(--gold2);border-radius:999px;padding:8px 26px;font-family:"Amiri",serif;font-size:1.5rem;font-weight:700;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.45);animation:focusFlash 1.5s ease-out forwards}
+  @keyframes focusFlash{0%{opacity:0;transform:scale(.82)}18%{opacity:1;transform:scale(1.04)}30%{transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+  .station.slide-next,.plank-wrap.slide-next{animation:slideNext .5s cubic-bezier(.3,.8,.3,1)}
+  .station.slide-prev,.plank-wrap.slide-prev{animation:slidePrev .5s cubic-bezier(.3,.8,.3,1)}
+  .river.slide-next{animation:slideDown .5s cubic-bezier(.3,.8,.3,1)}
+  .river.slide-prev{animation:slideUp .5s cubic-bezier(.3,.8,.3,1)}
+  @keyframes slideNext{from{opacity:.25;transform:translateX(-56px)}to{opacity:1;transform:none}}
+  @keyframes slidePrev{from{opacity:.25;transform:translateX(56px)}to{opacity:1;transform:none}}
+  @keyframes slideDown{from{opacity:.25;transform:translateY(44px)}to{opacity:1;transform:none}}
+  @keyframes slideUp{from{opacity:.25;transform:translateY(-44px)}to{opacity:1;transform:none}}
+  .pit.attacker-on .mound{outline:4px solid var(--gold2);outline-offset:3px;animation:attackerPulse 1.3s ease-in-out infinite}
+  @keyframes attackerPulse{0%,100%{outline-offset:3px}50%{outline-offset:7px}}
+  .context-strip{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.3);border-radius:12px;color:#fff;font-weight:900;padding:7px 14px;text-shadow:0 1px 3px rgba(0,0,0,.55);text-align:center}
+  .context-strip .figure{width:30px;flex:none}
+  .context-strip.next{background:rgba(0,0,0,.28);font-size:.92rem}
+
+  /* أثناء اللعب: الشاشة كلها للمرحلة، بلا تمرير صفحة */
+  body.playing{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+  body.playing .castle,body.playing .goal{display:none}
+  body.playing .hud{flex:none}
+  body.playing .hud-in{padding:5px 10px;gap:5px}
+  body.playing .hud .stat.campaign,body.playing #stageStatWrap,body.playing #remainingStatWrap,
+  body.playing #pointsStatWrap,body.playing #stepsStatWrap,body.playing #balanceStatWrap,
+  body.playing #shellsStatWrap,body.playing #roundStatWrap{display:none !important}
+  body.playing .stat{font-size:.8rem;padding:2px 9px;min-height:30px;gap:4px}
+  body.playing .icon-btn{font-size:.82rem;padding:4px 10px;min-height:34px}
+  body.playing .wrap{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:4px 12px calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.playing #gameView{flex:1;min-height:0;display:flex;flex-direction:column}
+  body.playing .game-top{margin-top:2px;gap:8px;flex:none}
+  body.playing .game-top h2{font-size:1.18rem}
+  body.playing .game-top .btn{padding:6px 12px;font-size:.88rem;min-height:38px}
+  body.playing .training-badge{font-size:.78rem;padding:3px 10px}
+  body.playing .method-card{margin-top:8px;padding:8px 12px;flex:none}
+  body.playing .method-card h3,body.playing .method-card .phase-text,body.playing .method-card .hint{display:none}
+  body.playing .method-seg{margin-top:0;flex-direction:row}
+  body.playing .method-seg button{padding:7px 8px}
+  body.playing .method-seg .m-title{font-size:.95rem}
+  body.playing .method-seg .m-detail{font-size:.76rem}
+  body.playing .path{margin:7px auto 0;flex:none;width:100%}
+  body.playing .path .node{width:30px;height:30px;font-size:.88rem}
+  body.playing[data-stage="5"] .path,body.playing[data-stage="7"] .path{display:none}
+  body.playing .phase-strip{margin-top:8px;padding:8px 13px;flex:none}
+  body.playing .phase-strip .phase-title{font-size:1.08rem;display:inline;margin-inline-end:8px}
+  body.playing .phase-strip .phase-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.9rem;line-height:1.6}
+  body.playing .phase-strip.expanded .phase-text,body.playing .phase-strip.expanded .result-banner{-webkit-line-clamp:unset;max-height:32dvh;overflow-y:auto}
+  body.playing .phase-strip .result-banner{margin-top:6px;padding:7px 11px;font-size:.9rem;line-height:1.6;display:none}
+  body.playing .phase-strip .result-banner.show{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  body.playing .phase-strip.expanded .result-banner.show{display:block}
+  body.playing .phase-strip .btn{padding:7px 12px;font-size:.88rem;min-height:40px}
+  body.playing .layout{flex:1;min-height:0;display:block;margin-top:10px}
+  body.playing #map{height:100%;display:flex;flex-direction:column;position:relative;container-type:size}
+  body.playing .station,body.playing .river,body.playing .pit-field,body.playing .rope-wrap,
+  body.playing .plank-wrap,body.playing .water-wrap{flex:1;min-height:0;margin-bottom:0;display:flex;flex-direction:column}
+  body.playing .doors{flex:1;align-items:center;align-content:center;min-height:0;padding:16px 0 20px}
+  body.playing .door{width:min(172px,17.4vw,40cqh)}
+  body.playing .doors[data-count="2"] .door{width:min(220px,40vw,42cqh)}
+  body.playing .doors[data-count="3"] .door{width:min(200px,29vw,42cqh)}
+  body.playing .doors[data-count="4"] .door{width:min(190px,22vw,42cqh)}
+  body.playing .doors[data-count="1"] .door{width:min(240px,54vw,44cqh)}
+  body.playing .station-head{margin-bottom:4px}
+  body.playing .type-picker{margin-bottom:2px}
+  body.playing .type-summary{margin-bottom:2px;font-size:.9rem}
+  body.playing .river .stone-row{flex:1;display:flex;flex-direction:column;justify-content:center;margin-bottom:0;min-height:0}
+  body.playing .stones{align-items:center;padding:14px 0 18px}
+  body.playing .stone{width:min(168px,17.6vw,34cqh)}
+  body.playing .bank{margin-bottom:10px;padding:6px 12px}
+  body.playing .bank.far{margin-top:10px}
+  body.playing .pit-field .pits{flex:1;min-height:0;grid-template-rows:1fr 1fr}
+  body.playing .pit{aspect-ratio:auto;height:100%;min-height:0}
+  body.playing .pit-head{margin-bottom:8px}
+  body.playing .pit-foot{margin-top:8px;padding:5px 10px;font-size:.9rem}
+  body.playing .rope-stage{flex:1;min-height:0;height:auto}
+  body.playing .rope-head{margin-bottom:6px}
+  body.playing .rope-foot{margin-top:6px;padding:5px 11px;font-size:.86rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.playing .plank-group{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+  body.playing .planks{flex:1;min-height:0}
+  body.playing .plank{min-height:0;height:100%}
+  body.playing .plank-bank.far{margin-top:10px}
+  body.playing .plank-foot{margin-top:8px;padding:5px 11px;font-size:.88rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.playing .water-head{margin-bottom:6px;gap:5px}
+  body.playing .water-chip{font-size:.78rem;padding:2px 10px;min-height:30px}
+  body.playing .morale-row{margin-bottom:6px;grid-template-columns:1fr 1fr;gap:7px}
+  body.playing .morale-card{padding:5px 10px}
+  body.playing .morale-card .morale-top{font-size:.8rem;margin-bottom:3px}
+  body.playing .morale-bar{height:9px}
+  body.playing .morale-card small{display:none}
+  body.playing .order-panel{margin-bottom:6px;padding:7px 10px}
+  body.playing .order-panel h3{font-size:.95rem}
+  body.playing .order-panel .order-note{font-size:.82rem;line-height:1.5;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.playing .order-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  body.playing .order-btn{padding:7px 9px;line-height:1.45}
+  body.playing .order-btn b{font-size:.86rem}
+  body.playing .order-btn small{font-size:.74rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  body.playing .water-arena{flex:1;min-height:0}
+  body.playing .team-panel{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:7px 5px 9px}
+  body.playing .team-panel h3{margin-bottom:4px;font-size:.92rem}
+  body.playing .fighters{padding-top:14px;gap:8px 3px}
+  body.playing .aim-zone{margin-top:7px;padding:7px 11px 5px}
+  body.playing .aim-zone .aim-title{font-size:.86rem;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.playing .aim-bar{height:22px}
+  body.playing .aim-labels{margin-top:3px;font-size:.64rem}
+  body.playing .water-foot{display:none}
+  body.playing .final-banner{margin-top:8px;padding:10px}
+  body.playing .actionbar{padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.playing .actionbar .btn{padding:11px 16px;min-height:48px}
+  body.playing .actionbar .msg{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media (max-width:640px){
+    body.playing .wrap{padding-inline:8px}
+    body.playing .game-top h2{font-size:1rem}
+    body.playing .game-top .btn{padding:5px 9px;font-size:.8rem}
+    body.playing .phase-strip{gap:8px;padding:7px 10px}
+    body.playing .phase-strip-side{max-width:44%}
+    body.playing .phase-strip .phase-text{font-size:.84rem}
+    body.playing .focus-nav{padding:5px 8px;font-size:.84rem}
+    body.playing .focus-chip{min-height:44px}
+    body.playing .focus-chip b{font-size:.95rem}
+    body.playing .focus-chip small{font-size:.64rem}
+    body.playing .focus-flash{font-size:1.2rem;padding:6px 18px}
+    body.playing .pit-field .pits{grid-template-rows:1fr 1fr 1fr}
+    body.playing .fighter{width:46px}
+    body.playing .fighter .balloon{width:25px;height:30px}
+    body.playing .fighter .body{width:34px}
+    body.playing .fighter.leader .balloon{width:31px;height:37px}
+    body.playing .fighter.leader .body{width:40px}
+    body.playing .fighter .fname{font-size:.62rem}
+    body.playing .fighters{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+    body.playing .fighters.many{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
+    body.playing .fighters.many .fighter{width:38px}
+  }
+
+
+  /* ضبط الازدحام على الهاتف: كل شيء في شاشة واحدة بلا قصّ */
+  body.playing .stat{min-height:27px;font-size:.76rem;padding:1px 8px}
+  body.playing .icon-btn{min-height:31px;font-size:.8rem;padding:3px 10px}
+  body.playing .game-top{flex-wrap:nowrap}
+  body.playing .game-top h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.playing .game-top .btn{flex:none}
+  body.playing .method-seg .m-detail{display:none}
+  body.playing .method-seg button{min-height:44px}
+  body.playing .path .node{width:26px;height:26px;font-size:.82rem}
+  body.playing .path .node.exit{width:auto;padding:0 10px}
+  body.playing .station{padding:12px 10px 14px}
+  body.playing .station-head .count{display:none}
+  body.playing .doors{gap:8px;padding:10px 0 16px}
+  body.playing .door{width:min(172px,16cqw,32cqh)}
+  body.playing .doors[data-count="2"] .door{width:min(220px,40cqw,36cqh)}
+  body.playing .doors[data-count="3"] .door{width:min(200px,28cqw,36cqh)}
+  body.playing .doors[data-count="4"] .door{width:min(190px,21.5cqw,36cqh)}
+  body.playing .doors[data-count="1"] .door{width:min(240px,54cqw,40cqh)}
+  body.playing .stones{gap:8px}
+  body.playing .stone{width:min(168px,16cqw,30cqh)}
+  body.playing .focus-bar{margin-bottom:8px}
+  body.playing .focus-chip{min-height:42px}
+  @media (max-width:640px){
+    body.playing .phase-strip{flex-direction:column;gap:6px}
+    body.playing .phase-strip-side{flex-direction:row;align-items:center;max-width:none;width:100%}
+    body.playing .phase-strip .btn-row{flex:1}
+    body.playing .strip-toggle{order:2;flex:none}
+    body.playing .phase-strip .phase-title{font-size:1.02rem}
+  }
+
+
+  body.playing .game-top .spacer{display:none}
+  body.playing .focus-nav{font-size:.82rem;padding:5px 7px}
+  body.playing .focus-chip{padding:3px 1px}
+  body.playing .focus-chip small{white-space:nowrap;font-size:.62rem}
+  body.playing .station::after{content:"";position:absolute;inset-inline:0;bottom:0;height:20%;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.34));border-top:4px solid rgba(0,0,0,.28);pointer-events:none}
+  body.playing .doors{align-items:flex-end;padding-bottom:30px;z-index:1}
+
+
+  body.playing .doors{padding-bottom:15cqh}
+  @media (max-width:640px){body.playing .game-top h2{font-size:.94rem}}
+
+
+  /* ضغط إضافي حتى تتسع كل مرحلة في شاشة واحدة */
+  body.playing .training-badge{display:none}
+  body.playing .phase-strip .btn-row .btn{flex:1 1 0;min-width:0}
+  body.playing .stones[data-count="2"] .stone{width:min(200px,40cqw,36cqh)}
+  body.playing .stones[data-count="3"] .stone{width:min(180px,28cqw,34cqh)}
+  body.playing .stones[data-count="4"] .stone{width:min(170px,21.5cqw,32cqh)}
+  body.playing .type-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  body.playing .type-btn{flex-direction:column;gap:2px;justify-content:center;padding:7px 4px;font-size:.9rem;min-height:56px}
+  body.playing .type-btn small{font-size:.74rem}
+  body.playing #ropeAttackerChip,body.playing #ropeScoreChip{display:none}
+  body.playing .rope-chip{font-size:.82rem;padding:3px 10px;min-height:32px}
+  body.playing .planks{grid-template-rows:1fr}
+  body.playing .plank-head .plank-chip:nth-child(3){display:none}
+  body.playing .water-head{display:none}
+  body.playing[data-stage="7"] .phase-strip .phase-text{-webkit-line-clamp:1}
+  body.playing .morale-card{padding:4px 10px}
+  body.playing .order-panel h3{font-size:.92rem}
+  body.playing .order-panel .order-note{-webkit-line-clamp:1;font-size:.8rem}
+  body.playing .order-btn{padding:6px 8px}
+  body.playing .order-btn b{font-size:.84rem;line-height:1.4}
+  body.playing .order-btn small{font-size:.72rem;line-height:1.4;-webkit-line-clamp:2}
+  body.playing .order-btn .ready,body.playing .order-btn .cooldown{font-size:.68rem;padding:0 7px;margin-top:3px}
+  @media (max-width:640px){
+    body.playing .fighter{width:40px}
+    body.playing .fighter .balloon{width:22px;height:26px}
+    body.playing .fighter .body{width:30px}
+    body.playing .fighter.leader .balloon{width:28px;height:33px}
+    body.playing .fighter.leader .body{width:36px}
+    body.playing .fighter .gun{width:20px;bottom:12px}
+    body.playing .fighter.leader .gun{width:26px}
+    body.playing .fighters{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px 2px}
+    body.playing .fighters.many{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
+    body.playing .fighters.many .fighter{width:34px}
+  }
+
+
+  .phase-head-row{display:flex;align-items:center;gap:10px}
+  .phase-head-row .phase-title{flex:1;min-width:0}
+  .phase-head-row .strip-toggle{flex:none;align-self:center}
+  body.playing .phase-strip-side:has(.btn-row:empty){display:none}
+  body.playing .morale-card{display:flex;align-items:center;gap:8px}
+  body.playing .morale-card .morale-top{flex:none;flex-direction:column;gap:0;font-size:.72rem;line-height:1.35;margin-bottom:0}
+  body.playing .morale-bar{flex:1}
+  body.playing .order-panel h3{display:none}
+  body.playing .team-panel h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
+
+
+  body.playing .layer-label{display:none}
+  body.playing .fighter .fname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.playing .fighter.leader .fname{display:none}
+  body.playing .order-btn .ready,body.playing .order-btn .cooldown{white-space:nowrap;font-size:.64rem}
+  body.playing .aim-labels span{white-space:nowrap}
+
+
+  body.playing .plank-group-head .attacker-here{display:none}
+  body.playing .plank-group-head .count:nth-child(2){display:none}
+  body.playing .plank-foot{display:none}
+  @media (max-width:640px){body.playing .fighter .fname{font-size:.54rem}}
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
     html{scroll-behavior:auto}
@@ -704,14 +964,14 @@
     <span class="stat" id="stepsStatWrap" hidden><small id="stepsLabel">خطوات المهاجم</small><span id="stepsStat">0/3</span></span>
     <span class="stat" id="balanceStatWrap" hidden><small>توازن المهاجم</small><span id="balanceStat">100</span></span>
     <span class="stat" id="shellsStatWrap" hidden><small>القذائف المتبقية</small><span id="shellsStat">4/4</span></span>
-    <span class="stat" id="moneyStatWrap" hidden><svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2c94c" stroke="#b8860b" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#7a5800">م</text></svg><small>مال المهاجمين</small><span id="moneyStat">0</span></span>
+    <span class="stat" id="moneyStatWrap" hidden><svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2c94c" stroke="#b8860b" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="#7a5800">م</text></svg><small>المال</small><span id="moneyStat">0</span></span>
     <span class="stat" id="defAliveStatWrap" hidden><small>مدافعون باقون</small><span id="defAliveStat">0</span></span>
     <span class="stat" id="attAliveStatWrap" hidden><small>مهاجمون باقون</small><span id="attAliveStat">0</span></span>
     <span class="stat" id="roundStatWrap" hidden><small>الجولة</small><span id="roundStat">1</span></span>
     <span class="stat" id="pointsStatWrap" hidden><small>نقاط المدافعين</small><span id="pointsStat">0</span></span>
     <span class="spacer"></span>
     <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true"></button>
-    <button class="icon-btn" id="rulesBtn" type="button">القواعد والخريطة</button>
+    <button class="icon-btn" id="rulesBtn" type="button" aria-label="القواعد والخريطة">القواعد</button>
   </div>
 </header>
 
@@ -816,7 +1076,8 @@
       <h2 id="gameTitle"></h2>
       <span class="training-badge" id="trainingBadge" hidden>وضع التدريب — لا تتغير أرقام الحملة</span>
       <span class="spacer"></span>
-      <button class="btn" type="button" id="backBtn">اختيار المرحلة</button>
+      <button class="btn" type="button" id="detailsBtn" aria-label="السجل والتفاصيل">السجل</button>
+      <button class="btn" type="button" id="backBtn" aria-label="اختيار المرحلة">المراحل</button>
     </div>
 
     <section class="card method-card" id="methodCard" aria-labelledby="methodTitle">
@@ -839,17 +1100,33 @@
 
     <nav class="path" id="path" aria-label="تقدم المهاجم الحالي"></nav>
 
+    <section class="phase-strip" id="phaseStrip" aria-live="polite">
+      <div class="phase-strip-main">
+        <div class="phase-head-row">
+          <h3 class="phase-title" id="phaseTitle"></h3>
+          <button class="strip-toggle" type="button" id="stripToggle" aria-expanded="false">النص كاملاً</button>
+        </div>
+        <p class="phase-text" id="phaseText"></p>
+        <div class="result-banner" id="resultBanner" role="status"></div>
+      </div>
+      <div class="phase-strip-side">
+        <div class="btn-row" id="phaseButtons"></div>
+      </div>
+    </section>
+
     <div class="layout">
       <main id="map" aria-label="خريطة المرحلة"></main>
 
-      <aside>
-        <section class="card" aria-live="polite">
-          <h3 class="phase-title" id="phaseTitle"></h3>
-          <p class="phase-text" id="phaseText"></p>
+      <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+      <aside class="drawer" id="drawer" aria-label="السجل والتفاصيل">
+        <div class="drawer-head">
+          <h3>السجل والتفاصيل</h3>
+          <button class="btn" type="button" id="drawerClose">إغلاق ✕</button>
+        </div>
+        <section class="card">
+          <h3>النتيجة والتقرير</h3>
           <div class="scoreboard" id="scoreboard"></div>
-          <div class="result-banner" id="resultBanner" role="status"></div>
           <div id="stageReport"></div>
-          <div class="btn-row" id="phaseButtons"></div>
         </section>
 
         <section class="card">
@@ -1494,6 +1771,78 @@ var waterAimTimer = null;
 var session = { best: 0, wins: 0, games: 0 };
 var audioCtx = null;
 var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* متابعة الحدث: الشاشة تعرض موضع الحدث الجاري فقط وتنتقل معه تلقائياً */
+var focusStation = 0;       // المحطة المعروضة في المرحلة الأولى أثناء التوزيع/التحريك
+var focusRow = 0;           // الصف المعروض في المرحلة الثانية أثناء الزرع/النقل
+var lastPhaseKey = null;
+var lastFocusRenderKey = null;
+function navAllowed(st){ return st.phase === "setup" || st.phase === "move" || st.phase === "between"; }
+function firstIncompleteStation(st, from){
+  var count = stationCount(st);
+  for (var k = 0; k < count; k++){
+    var si = ((from || 0) + k) % count;
+    if (stageDefenders(st, si) < methodOf(st).quotas[si]) return si;
+  }
+  return from === undefined ? 0 : null;
+}
+function firstUnminedRow(st, from){
+  var rows = CONFIG.stoneRows.length;
+  for (var k = 0; k < rows; k++){
+    var r = ((from || 0) + k) % rows;
+    if (!rowMine(st, r)) return r;
+  }
+  return from === undefined ? 0 : null;
+}
+function effectiveStation(st){
+  if (navAllowed(st)) return Math.max(0, Math.min(stationCount(st), focusStation));
+  return st.station;
+}
+function effectiveRow(st){
+  if (navAllowed(st)) return Math.max(0, Math.min(CONFIG.stoneRows.length - 1, focusRow));
+  return Math.max(0, Math.min(CONFIG.stoneRows.length - 1, st.currentRow + 1));
+}
+function applyFocusDefaults(st){
+  var key = currentStage + ":" + st.phase;
+  if (key === lastPhaseKey) return;
+  lastPhaseKey = key;
+  if (currentStage === 1){
+    if (st.phase === "setup") focusStation = firstIncompleteStation(st);
+    else if (st.phase === "between") focusStation = 0;
+    else focusStation = st.station;
+  } else if (currentStage === 2){
+    if (st.phase === "setup") focusRow = mineCount(st) >= CONFIG.minesTotal ? 0 : firstUnminedRow(st);
+    else if (st.phase === "between") focusRow = 0;
+    else if (st.phase === "move") focusRow = Math.min(st.currentRow + 1, CONFIG.stoneRows.length - 1);
+    else focusRow = effectiveRow(st);
+  }
+}
+function focusAnim(stage, num, label){
+  var key = stage + ":" + num;
+  if (lastFocusRenderKey === null){ lastFocusRenderKey = key; return { cls: "", flash: "" }; }
+  if (key === lastFocusRenderKey) return { cls: "", flash: "" };
+  var parts = lastFocusRenderKey.split(":");
+  lastFocusRenderKey = key;
+  if (parseInt(parts[0], 10) !== stage) return { cls: "", flash: "" };
+  var prev = parseFloat(parts[1]);
+  return {
+    cls: " slide-" + (num >= prev ? "next" : "prev"),
+    flash: label ? '<div class="focus-flash" aria-hidden="true">' + label + '</div>' : ""
+  };
+}
+function openDrawer(){
+  el("drawer").classList.add("open");
+  el("drawerBackdrop").hidden = false;
+}
+function closeDrawer(){
+  var d = el("drawer"); if (d) d.classList.remove("open");
+  var b = el("drawerBackdrop"); if (b) b.hidden = true;
+}
+function followFighter(key){
+  var arena = el("waterArena");
+  var node = arena ? arena.querySelector('[data-fighter="' + key + '"]') : null;
+  if (node && node.scrollIntoView) node.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
 
 function el(id){ return document.getElementById(id); }
 function showOverlay(id){ var o = el(id); o.hidden = false; o.classList.add("show"); o.scrollTop = 0; }
@@ -2144,7 +2493,9 @@ function renderHUD(){
   el("campaignWaiting").textContent = tot.waiting;
   el("campaignCrossed").textContent = tot.crossed;
   el("campaignCaught").textContent = tot.caught;
-  el("soundBtn").innerHTML = (settings.sound ? ICONS.soundOn : ICONS.soundOff) + (settings.sound ? "الصوت والاهتزاز يعملان" : "الصوت والاهتزاز صامتان");
+  el("soundBtn").innerHTML = (settings.sound ? ICONS.soundOn : ICONS.soundOff) +
+    (view === "game" ? (settings.sound ? "الصوت" : "صامت")
+                     : (settings.sound ? "الصوت والاهتزاز يعملان" : "الصوت والاهتزاز صامتان"));
   el("soundBtn").setAttribute("aria-pressed", settings.sound ? "true" : "false");
 
   var inGame = view === "game";
@@ -2426,51 +2777,85 @@ function doorClickable(st, d){
 }
 
 function renderDoorsMap(st){
+  var si = effectiveStation(st);
+  focusStation = si;
+  var nav = navAllowed(st);
+  var anim = focusAnim(1, si, stationName(st, si));
   var html = "";
-  for (var si = 0; si <= stationCount(st); si++){
-    var list = doorsOf(st, si);
-    var isExit = si >= stationCount(st);
-    html += '<section class="station' + (st.station === si && st.phase !== "setup" && st.phase !== "over" ? " current" : "") + '" aria-label="' + stationName(st, si) + '">';
-    html += '<div class="station-head"><h3>' + stationName(st, si) + '</h3>';
-    html += '<span class="count">' + (isExit ? "باب واحد" : list.length + (list.length === 2 ? " بابان" : " أبواب")) + '</span>';
-    if (!isExit){
-      var dc = stageDefenders(st, si), dq = methodOf(st).quotas[si];
-      html += '<span class="def-count' + (dc === dq ? " full" : "") + '">المدافعون ' + dc + '/' + dq + '</span>';
-    } else {
-      html += '<span class="count">لا مدافع خلفه</span>';
+  if (nav){
+    html += '<div class="focus-bar" role="group" aria-label="التنقل بين المحطات">' +
+      '<button type="button" class="focus-nav" data-focus-station="' + (si - 1) + '"' +
+      (si <= 0 ? " disabled" : "") + '>السابقة →</button><div class="focus-chips">';
+    for (var ci = 0; ci <= stationCount(st); ci++){
+      var isExitChip = ci >= stationCount(st);
+      var chipSmall = isExitChip ? "لا مدافع"
+        : stageDefenders(st, ci) + "/" + methodOf(st).quotas[ci] +
+          (stageDefenders(st, ci) === methodOf(st).quotas[ci] ? " ✓" : "");
+      if (st.phase === "move" && st.station === ci) chipSmall = "المهاجم هنا";
+      html += '<button type="button" class="focus-chip' +
+        (ci === si ? " current" : "") +
+        (!isExitChip && stageDefenders(st, ci) === methodOf(st).quotas[ci] ? " done" : "") +
+        (st.phase === "move" && st.station === ci ? " attacker-at" : "") +
+        '" data-focus-station="' + ci + '" aria-label="' + stationName(st, ci) + '"' +
+        (ci === si ? ' aria-current="true"' : "") + '><b>' +
+        (isExitChip ? "الخروج" : ci + 1) + '</b><small>' + chipSmall + '</small></button>';
     }
-    if (st.station === si && st.phase !== "over")
-      html += '<span class="attacker-here">' + ATTACKER_SVG + 'المهاجم ' + Math.min(st.attackerNo, 10) + ' هنا</span>';
-    html += '</div><div class="doors" data-count="' + list.length + '">';
-    list.forEach(function(d){
-      var info = TYPE_INFO[d.type];
-      var label = stationName(st, si) + "، باب " + d.num +
-        (d.defender && !secretHiddenFor(st, d.id) ? "، خلفه مدافع" : "") +
-        (d.revealed ? "، نوعه " + info.label : "، نوعه مخفي");
-      var isTarget = st.phase === "move" && st.selected !== null && !d.defender &&
-                     st.doors[st.selected].station === d.station;
-      html += '<button type="button" class="door' +
-        (doorClickable(st, d) ? " clickable" : "") +
-        (st.selected === d.id ? " selected" : "") +
-        (isTarget ? " target" : "") +
-        '" data-door="' + d.id + '" aria-label="' + label + '"' +
-        (doorClickable(st, d) ? "" : " disabled") + '>';
-      html += '<span class="arch"><span class="inside">' + ICONS[d.type === "money" ? "coin" : d.type] + '</span>' +
-              '<span class="panel"><span class="knob"></span></span></span>';
-      html += '<span class="num">' + d.num + '</span>';
-      if (d.revealed){
-        var badgeLabel = d.type === "money" && d.moneyTaken ? "تقدّم (أُخذ المال)" : info.label;
-        var badgeCls = d.type === "money" && d.moneyTaken ? "progress" : info.cls;
-        html += '<span class="badge ' + badgeCls + '">' + badgeLabel + '</span>';
-      }
-      if (d.defender && !secretHiddenFor(st, d.id)) html += '<span class="figure defender">' + DEFENDER_SVG + '</span>';
-      html += '</button>';
-    });
-    html += '</div></section>';
+    html += '</div><button type="button" class="focus-nav" data-focus-station="' + (si + 1) + '"' +
+      (si >= stationCount(st) ? " disabled" : "") + '>← التالية</button></div>';
   }
+  var list = doorsOf(st, si);
+  var isExit = si >= stationCount(st);
+  html += '<section class="station current' + anim.cls + '" aria-label="' + stationName(st, si) + '">';
+  html += anim.flash;
+  html += '<div class="station-head"><h3>' + stationName(st, si) +
+    (isExit ? "" : " (" + (si + 1) + " من " + stationCount(st) + ")") + '</h3>';
+  html += '<span class="count">' + (isExit ? "باب واحد" : list.length + (list.length === 2 ? " بابان" : " أبواب")) + '</span>';
+  if (!isExit){
+    var dc = stageDefenders(st, si), dq = methodOf(st).quotas[si];
+    html += '<span class="def-count' + (dc === dq ? " full" : "") + '">المدافعون ' + dc + '/' + dq + '</span>';
+  } else {
+    html += '<span class="count">لا مدافع خلفه</span>';
+  }
+  if (st.station === si && st.phase !== "over" && st.phase !== "setup")
+    html += '<span class="attacker-here">' + ATTACKER_SVG + 'المهاجم ' + Math.min(st.attackerNo, 10) + ' هنا</span>';
+  html += '</div><div class="doors" data-count="' + list.length + '">';
+  list.forEach(function(d){
+    var info = TYPE_INFO[d.type];
+    var label = stationName(st, si) + "، باب " + d.num +
+      (d.defender && !secretHiddenFor(st, d.id) ? "، خلفه مدافع" : "") +
+      (d.revealed ? "، نوعه " + info.label : "، نوعه مخفي");
+    var isTarget = st.phase === "move" && st.selected !== null && !d.defender &&
+                   st.doors[st.selected].station === d.station;
+    html += '<button type="button" class="door' +
+      (doorClickable(st, d) ? " clickable" : "") +
+      (st.selected === d.id ? " selected" : "") +
+      (isTarget ? " target" : "") +
+      '" data-door="' + d.id + '" aria-label="' + label + '"' +
+      (doorClickable(st, d) ? "" : " disabled") + '>';
+    html += '<span class="arch"><span class="inside">' + ICONS[d.type === "money" ? "coin" : d.type] + '</span>' +
+            '<span class="panel"><span class="knob"></span></span></span>';
+    html += '<span class="num">' + d.num + '</span>';
+    if (d.revealed){
+      var badgeLabel = d.type === "money" && d.moneyTaken ? "تقدّم (أُخذ المال)" : info.label;
+      var badgeCls = d.type === "money" && d.moneyTaken ? "progress" : info.cls;
+      html += '<span class="badge ' + badgeCls + '">' + badgeLabel + '</span>';
+    }
+    if (d.defender && !secretHiddenFor(st, d.id)) html += '<span class="figure defender">' + DEFENDER_SVG + '</span>';
+    html += '</button>';
+  });
+  html += '</div></section>';
   el("map").innerHTML = html;
   Array.prototype.forEach.call(el("map").querySelectorAll(".door"), function(btn){
     btn.addEventListener("click", function(){ onDoorClick(parseInt(btn.getAttribute("data-door"), 10)); });
+  });
+  Array.prototype.forEach.call(el("map").querySelectorAll("[data-focus-station]"), function(btn){
+    btn.addEventListener("click", function(){
+      var target = parseInt(btn.getAttribute("data-focus-station"), 10);
+      if (target < 0 || target > stationCount(st) || target === focusStation) return;
+      focusStation = target;
+      sfx("place");
+      render();
+    });
   });
 }
 
@@ -2482,53 +2867,104 @@ function stoneClickable(st, s){
 }
 
 function renderStonesMap(st){
-  var html = '<section class="river" aria-label="أحجار فوق الماء">';
-  html += '<div class="bank">' +
-    (st.currentRow < 0 && st.phase !== "over" ? '<span class="figure">' + ATTACKER_SVG + '</span>' : "") +
-    'ضفة البداية — المهاجم ' + Math.min(st.attackerNo, 10) + ' من 10 يقفز من هنا</div>';
-  CONFIG.stoneRows.forEach(function(count, row){
-    var mine = rowMine(st, row);
-    html += '<div class="stone-row' + (st.currentRow === row && st.phase !== "over" ? " current" : "") + '">';
-    html += '<div class="row-head"><span class="row-label">' + ROW_NAMES[row] + ' — ' +
-      (count === 2 ? "حجرتان" : count + " أحجار") + '</span>';
-    html += hideSecrets(st)
-      ? '<span class="row-mine none">أحجار فوق الماء — الألغام مخفية عنك</span>'
-      : mine
-        ? '<span class="row-mine">' + ICONS.mine + 'لغم مزروع في هذا الصف</span>'
-        : '<span class="row-mine none">لا لغم في هذا الصف</span>';
-    if (st.currentRow === row && st.phase !== "over")
-      html += '<span class="attacker-here">' + ATTACKER_SVG + 'المهاجم واقف هنا</span>';
-    html += '</div><div class="stones">';
-    stonesOf(st, row).forEach(function(s){
-      var label = ROW_NAMES[row] + "، حجر " + s.num +
-        (s.mined && !secretHiddenFor(st, s.id) ? "، مفخخ" : "") +
-        (s.revealedMine ? "، مكشوف للمهاجمين" : "") +
-        (st.attackerStoneId === s.id ? "، المهاجم واقف عليه" : "");
-      var isTarget = st.phase === "move" && st.selected !== null && !s.mined &&
-                     st.stones[st.selected].row === s.row && st.attackerStoneId !== s.id;
-      html += '<button type="button" class="stone' +
-        (stoneClickable(st, s) ? " clickable" : "") +
-        (st.selected === s.id ? " selected" : "") +
-        (isTarget ? " target" : "") +
-        '" data-stone="' + s.id + '" aria-label="' + label + '"' +
-        (stoneClickable(st, s) ? "" : " disabled") + '>';
-      html += '<span class="rock"></span>';
-      if (s.mined && !secretHiddenFor(st, s.id)) html += '<span class="mine-ic">' + ICONS.mine + '</span>';
-      html += '<span class="num">' + s.num + '</span>';
-      if (s.revealedMine && s.mined) html += '<span class="badge mined">مفخخ مكشوف</span>';
-      else if (st.knownSafe[s.id] && !s.mined) html += '<span class="badge knownsafe">آمن مكشوف</span>';
-      else if (st.knownSafe[s.id] && s.mined && !hideSecrets(st)) html += '<span class="badge knownsafe">يظنه المهاجمون آمناً</span>';
-      if (st.attackerStoneId === s.id && st.phase !== "over")
-        html += '<span class="figure attacker">' + ATTACKER_SVG + '</span>';
-      html += '</button>';
+  var row = effectiveRow(st);
+  focusRow = row;
+  var nav = navAllowed(st);
+  var anim = focusAnim(2, row, ROW_NAMES[row]);
+  var html = "";
+  if (nav){
+    html += '<div class="focus-bar" role="group" aria-label="التنقل بين صفوف الأحجار">' +
+      '<button type="button" class="focus-nav" data-focus-row="' + (row - 1) + '"' +
+      (row <= 0 ? " disabled" : "") + '>السابق ↑</button><div class="focus-chips">';
+    CONFIG.stoneRows.forEach(function(count, r){
+      var chipSmall = rowMine(st, r) ? "لغم ✓" : "بلا لغم";
+      if (st.phase === "move" && st.currentRow === r) chipSmall = "المهاجم هنا";
+      else if (st.phase === "move" && st.currentRow + 1 === r) chipSmall = "قفزته التالية";
+      html += '<button type="button" class="focus-chip' +
+        (r === row ? " current" : "") +
+        (rowMine(st, r) ? " done" : "") +
+        (st.phase === "move" && st.currentRow === r ? " attacker-at" : "") +
+        '" data-focus-row="' + r + '" aria-label="' + ROW_NAMES[r] + '"' +
+        (r === row ? ' aria-current="true"' : "") + '><b>' + (r + 1) +
+        '</b><small>' + chipSmall + '</small></button>';
     });
-    html += '</div></div>';
+    html += '</div><button type="button" class="focus-nav" data-focus-row="' + (row + 1) + '"' +
+      (row >= CONFIG.stoneRows.length - 1 ? " disabled" : "") + '>التالي ↓</button></div>';
+  }
+  html += '<section class="river' + anim.cls + '" aria-label="أحجار فوق الماء">';
+  html += anim.flash;
+  var standingStone = st.attackerStoneId !== null && st.stones[st.attackerStoneId]
+    ? st.stones[st.attackerStoneId] : null;
+  if (st.phase === "setup" || st.phase === "between"){
+    html += '<div class="bank"><span class="figure">' + ATTACKER_SVG + '</span>' +
+      'ضفة البداية — المهاجم ' + Math.min(st.attackerNo, 10) + ' من 10 يقفز من هنا إلى ' + ROW_NAMES[0] + '</div>';
+  } else if (st.currentRow < 0){
+    html += '<div class="bank"><span class="figure">' + ATTACKER_SVG + '</span>' +
+      'المهاجم ' + Math.min(st.attackerNo, 10) + ' على ضفة البداية وسيقفز إلى ' + ROW_NAMES[row] + '</div>';
+  } else if (st.currentRow >= CONFIG.stoneRows.length){
+    html += '<div class="bank far">وصل المهاجم ' + Math.min(st.attackerNo, 10) + ' إلى الضفة الأخرى وعبر</div>';
+  } else {
+    html += '<div class="context-strip"><span class="figure">' + ATTACKER_SVG + '</span>' +
+      'المهاجم ' + Math.min(st.attackerNo, 10) + ' واقف في ' + ROW_NAMES[st.currentRow] +
+      (standingStone ? " على الحجر " + standingStone.num : "") +
+      ' وسيقفز إلى ' + ROW_NAMES[Math.min(st.currentRow + 1, CONFIG.stoneRows.length - 1)] + '</div>';
+  }
+  var count = CONFIG.stoneRows[row];
+  var mine = rowMine(st, row);
+  html += '<div class="stone-row current">';
+  html += '<div class="row-head"><span class="row-label">' + ROW_NAMES[row] + ' (' + (row + 1) + ' من ' +
+    CONFIG.stoneRows.length + ') — ' + (count === 2 ? "حجرتان" : count + " أحجار") + '</span>';
+  html += hideSecrets(st)
+    ? '<span class="row-mine none">أحجار فوق الماء — الألغام مخفية عنك</span>'
+    : mine
+      ? '<span class="row-mine">' + ICONS.mine + 'لغم مزروع في هذا الصف</span>'
+      : '<span class="row-mine none">لا لغم في هذا الصف</span>';
+  if (st.currentRow === row && st.phase !== "over")
+    html += '<span class="attacker-here">' + ATTACKER_SVG + 'المهاجم واقف هنا</span>';
+  html += '</div><div class="stones" data-count="' + count + '">';
+  stonesOf(st, row).forEach(function(s){
+    var label = ROW_NAMES[row] + "، حجر " + s.num +
+      (s.mined && !secretHiddenFor(st, s.id) ? "، مفخخ" : "") +
+      (s.revealedMine ? "، مكشوف للمهاجمين" : "") +
+      (st.attackerStoneId === s.id ? "، المهاجم واقف عليه" : "");
+    var isTarget = st.phase === "move" && st.selected !== null && !s.mined &&
+                   st.stones[st.selected].row === s.row && st.attackerStoneId !== s.id;
+    html += '<button type="button" class="stone' +
+      (stoneClickable(st, s) ? " clickable" : "") +
+      (st.selected === s.id ? " selected" : "") +
+      (isTarget ? " target" : "") +
+      '" data-stone="' + s.id + '" aria-label="' + label + '"' +
+      (stoneClickable(st, s) ? "" : " disabled") + '>';
+    html += '<span class="rock"></span>';
+    if (s.mined && !secretHiddenFor(st, s.id)) html += '<span class="mine-ic">' + ICONS.mine + '</span>';
+    html += '<span class="num">' + s.num + '</span>';
+    if (s.revealedMine && s.mined) html += '<span class="badge mined">مفخخ مكشوف</span>';
+    else if (st.knownSafe[s.id] && !s.mined) html += '<span class="badge knownsafe">آمن مكشوف</span>';
+    else if (st.knownSafe[s.id] && s.mined && !hideSecrets(st)) html += '<span class="badge knownsafe">يظنه المهاجمون آمناً</span>';
+    if (st.attackerStoneId === s.id && st.phase !== "over")
+      html += '<span class="figure attacker">' + ATTACKER_SVG + '</span>';
+    html += '</button>';
   });
-  html += '<div class="bank far">الضفة الأخرى — من يصلها يعبر ويُحسب عابراً</div>';
+  html += '</div></div>';
+  if (row >= CONFIG.stoneRows.length - 1){
+    html += '<div class="bank far">الضفة الأخرى — من يصلها يعبر ويُحسب عابراً</div>';
+  } else {
+    html += '<div class="context-strip next">بعد هذا الصف: ' + ROW_NAMES[row + 1] + ' — ' +
+      (CONFIG.stoneRows[row + 1] === 2 ? "حجرتان" : CONFIG.stoneRows[row + 1] + " أحجار") + '</div>';
+  }
   html += '</section>';
   el("map").innerHTML = html;
   Array.prototype.forEach.call(el("map").querySelectorAll(".stone"), function(btn){
     btn.addEventListener("click", function(){ onStoneClick(parseInt(btn.getAttribute("data-stone"), 10)); });
+  });
+  Array.prototype.forEach.call(el("map").querySelectorAll("[data-focus-row]"), function(btn){
+    btn.addEventListener("click", function(){
+      var target = parseInt(btn.getAttribute("data-focus-row"), 10);
+      if (target < 0 || target >= CONFIG.stoneRows.length || target === focusRow) return;
+      focusRow = target;
+      sfx("place");
+      render();
+    });
   });
 }
 
@@ -2541,7 +2977,8 @@ function pitClickable(st, p){
 
 function renderPitsMap(st){
   var hidden = pitDefenderCount(st);
-  var html = '<section class="pit-field" aria-label="حقل فيه خمس حفر">';
+  var pitAnim = focusAnim(3, st.steps, st.phase === "between" ? "مهاجم جديد" : "خطوات المهاجم " + st.steps + "/" + CONFIG.pitSteps);
+  var html = '<section class="pit-field" aria-label="حقل فيه خمس حفر">' + pitAnim.flash;
   html += '<div class="pit-head"><span>حقل الحفر — خمس حفر في الأرض</span>' +
     '<span class="pit-chip">المدافعون المخفيون ' + hidden + '/' + CONFIG.pitDefenders + '</span>' +
     '<span class="pit-chip steps">خطوات المهاجم ' + Math.min(st.attackerNo, 10) + ': ' + st.steps + '/' + CONFIG.pitSteps + '</span></div>';
@@ -2556,6 +2993,7 @@ function renderPitsMap(st){
       (st.attackerPitId === p.id ? "، المهاجم واقف عليها" : "");
     var isTarget = st.phase === "move" && st.selected !== null && !p.defender && st.attackerPitId !== p.id;
     html += '<button type="button" class="pit' +
+      (st.attackerPitId === p.id && st.phase !== "over" ? " attacker-on" : "") +
       (pitClickable(st, p) ? " clickable" : "") +
       (st.selected === p.id ? " selected" : "") +
       (isTarget ? " target" : "") +
@@ -2591,9 +3029,10 @@ function renderDoors4Map(st){
   var pips = "";
   for (var i = 1; i <= CONFIG.doorSets; i++)
     pips += '<span class="pip' + (st.setNo >= i ? " filled" : "") + '"></span>';
-  var html = '<section class="station' + (st.phase !== "setup" && st.phase !== "over" ? " current" : "") +
-    '" aria-label="أبواب النجاح والشبك الخمسة">';
-  html += '<div class="station-head"><h3>أبواب النجاح والشبك — ' + SET_NAMES[st.setNo - 1] + '</h3>';
+  var setAnim = focusAnim(4, st.setNo, SET_NAMES[st.setNo - 1]);
+  var html = '<section class="station' + (st.phase !== "setup" && st.phase !== "over" ? " current" : "") + setAnim.cls +
+    '" aria-label="أبواب النجاح والشبك الخمسة">' + setAnim.flash;
+  html += '<div class="station-head"><h3>' + SET_NAMES[st.setNo - 1] + ' (' + st.setNo + '/' + CONFIG.doorSets + ')</h3>';
   html += '<span class="count">خمسة أبواب</span>';
   html += '<span class="count">نجاح ' + countType4(st, "success") + ' • شبك ' + countType4(st, "net") +
           ' • صلب ' + countType4(st, "solid") + ' • مدافع ' + countType4(st, "defender") + '</span>';
@@ -2669,7 +3108,8 @@ function renderRopeMap(st){
   var dots = "";
   for (var s = 0; s < CONFIG.ropeShells; s++)
     dots += '<span class="shell-dot" data-shell-dot="' + s + '"></span>';
-  var html = '<section class="rope-wrap" aria-label="حبل مشدود فوق وادٍ بين برجين ومدفع في الأسفل">';
+  var ropeAnim = focusAnim(5, st.attackerNo, "المهاجم " + Math.min(st.attackerNo, CONFIG.attackersPerStage) + " على الحبل");
+  var html = '<section class="rope-wrap" aria-label="حبل مشدود فوق وادٍ بين برجين ومدفع في الأسفل">' + ropeAnim.flash;
   html += '<div class="rope-head">' +
     '<span class="rope-chip" id="ropeAttackerChip"></span>' +
     '<span class="rope-chip" id="ropeStepsChip"></span>' +
@@ -2769,51 +3209,57 @@ function plankClickable(st, pl){
 }
 function renderPlanksMap(st){
   var total = totalOf(st);
-  var html = '<section class="plank-wrap" aria-label="جسر ألواح فوق خندق من ثلاث مجموعات">';
+  var g = st.group;
+  var anim = focusAnim(6, g, PLANK_GROUP_NAMES[g - 1]);
+  var html = '<section class="plank-wrap' + anim.cls + '" aria-label="جسر ألواح فوق خندق من ثلاث مجموعات">';
+  html += anim.flash;
   html += '<div class="plank-head">' +
     '<span class="plank-chip">المهاجم ' + Math.min(st.attackerNo, total) + ' من ' + total + '</span>' +
-    '<span class="plank-chip group-chip">' + PLANK_GROUP_NAMES[st.group - 1] + ' (' + st.group + '/' + CONFIG.plankGroups + ')</span>' +
+    '<span class="plank-chip group-chip">' + PLANK_GROUP_NAMES[g - 1] + ' (' + g + '/' + CONFIG.plankGroups + ')</span>' +
     '<span class="plank-chip">عبروا الألواح ' + st.crossed + ' • سقطوا ' + st.caught + ' • المتبقون ' + remaining(st) + '</span>' +
     (st.training ? '<span class="plank-chip">وضع التدريب</span>' : '') +
     '</div>';
   html += '<div class="plank-bank">' +
-    (st.group === 1 && st.phase !== "over" ? '<span class="figure">' + ATTACKER_SVG + '</span>' : '') +
-    'ضفة البداية — يدخلها من عبروا المراحل 1–5 واحداً بعد واحد</div>';
-  [1,2,3].forEach(function(g){
-    var rotten = rottenPlank(st, g);
-    html += '<div class="plank-group' + (st.group === g && st.phase !== "over" && st.phase !== "between" ? " current" : "") + '">';
-    html += '<div class="plank-group-head"><h3>' + PLANK_GROUP_NAMES[g - 1] + ' (' + g + '/' + CONFIG.plankGroups + ')</h3>' +
-      '<span class="count">أربعة ألواح</span>' +
-      '<span class="count">لوح فاسد مخفي واحد' + (rotten && !hideSecrets(st) ? " — اللوح " + rotten.num + " (تراه أنت فقط)" : "") + '</span>';
-    if (st.group === g && st.phase !== "over" && st.phase !== "between")
-      html += '<span class="attacker-here">' + ATTACKER_SVG + 'المهاجم ' + Math.min(st.attackerNo, total) + ' أمام هذه المجموعة</span>';
-    html += '</div><div class="planks">';
-    planksOf(st, g).forEach(function(pl){
-      var revealed = pl.rotten && plankMemoryValid(st, st.danger, pl.id);
-      var knownSafe = !pl.rotten && plankMemoryValid(st, st.knownSafe, pl.id);
-      var hidePlank = secretHiddenFor(st, pl.id);
-      var label = PLANK_GROUP_NAMES[g - 1] + "، اللوح " + pl.num +
-        (hidePlank ? "، لا تعرف إن كان سليماً أو فاسداً" : pl.rotten ? "، فاسد مخفي عن المهاجم" : "، سليم") +
-        (revealed ? "، مكشوف للمهاجمين ما لم تغيّر مكانه" : "") +
-        (knownSafe ? "، ثبت أنه سليم ما لم تغيّر مكان الفاسد" : "") +
-        (st.attackerPlankId === pl.id ? "، المهاجم واقف عليه" : "");
-      html += '<button type="button" class="plank' +
-        (plankClickable(st, pl) ? " clickable" : "") +
-        (pl.rotten && !hidePlank ? " rotten" : "") +
-        '" data-plank="' + pl.id + '" aria-label="' + label + '"' +
-        (plankClickable(st, pl) ? "" : " disabled") + '>';
-      html += '<span class="board"></span>';
-      if (pl.rotten && !hidePlank) html += '<span class="crack">' + ICONS.crack + '</span>';
-      html += '<span class="num">' + pl.num + '</span>';
-      if (pl.rotten && !hidePlank) html += '<span class="badge mined">فاسد مخفي</span>';
-      else if (knownSafe) html += '<span class="badge knownsafe">سليم مكشوف</span>';
-      if (st.attackerPlankId === pl.id && st.phase !== "over")
-        html += '<span class="figure attacker">' + ATTACKER_SVG + '</span>';
-      html += '</button>';
-    });
-    html += '</div></div>';
+    (st.phase !== "over" ? '<span class="figure">' + ATTACKER_SVG + '</span>' : '') +
+    (g === 1
+      ? 'ضفة البداية — يدخلها من عبروا المراحل 1–5 واحداً بعد واحد'
+      : 'عبر المهاجم ' + Math.min(st.attackerNo, total) + ' ' + PLANK_GROUP_NAMES[g - 2] + ' ووصل إلى هذه المجموعة') +
+    '</div>';
+  var rotten = rottenPlank(st, g);
+  html += '<div class="plank-group current">';
+  html += '<div class="plank-group-head"><h3>' + PLANK_GROUP_NAMES[g - 1] + ' (' + g + '/' + CONFIG.plankGroups + ')</h3>' +
+    '<span class="count">أربعة ألواح</span>' +
+    '<span class="count">لوح فاسد مخفي واحد' + (rotten && !hideSecrets(st) ? " — اللوح " + rotten.num + " (تراه أنت فقط)" : "") + '</span>';
+  if (st.phase !== "over" && st.phase !== "between")
+    html += '<span class="attacker-here">' + ATTACKER_SVG + 'المهاجم ' + Math.min(st.attackerNo, total) + ' أمام هذه المجموعة</span>';
+  html += '</div><div class="planks">';
+  planksOf(st, g).forEach(function(pl){
+    var revealed = pl.rotten && plankMemoryValid(st, st.danger, pl.id);
+    var knownSafe = !pl.rotten && plankMemoryValid(st, st.knownSafe, pl.id);
+    var hidePlank = secretHiddenFor(st, pl.id);
+    var label = PLANK_GROUP_NAMES[g - 1] + "، اللوح " + pl.num +
+      (hidePlank ? "، لا تعرف إن كان سليماً أو فاسداً" : pl.rotten ? "، فاسد مخفي عن المهاجم" : "، سليم") +
+      (revealed ? "، مكشوف للمهاجمين ما لم تغيّر مكانه" : "") +
+      (knownSafe ? "، ثبت أنه سليم ما لم تغيّر مكان الفاسد" : "") +
+      (st.attackerPlankId === pl.id ? "، المهاجم واقف عليه" : "");
+    html += '<button type="button" class="plank' +
+      (plankClickable(st, pl) ? " clickable" : "") +
+      (pl.rotten && !hidePlank ? " rotten" : "") +
+      '" data-plank="' + pl.id + '" aria-label="' + label + '"' +
+      (plankClickable(st, pl) ? "" : " disabled") + '>';
+    html += '<span class="board"></span>';
+    if (pl.rotten && !hidePlank) html += '<span class="crack">' + ICONS.crack + '</span>';
+    html += '<span class="num">' + pl.num + '</span>';
+    if (pl.rotten && !hidePlank) html += '<span class="badge mined">فاسد مخفي</span>';
+    else if (knownSafe) html += '<span class="badge knownsafe">سليم مكشوف</span>';
+    if (st.attackerPlankId === pl.id && st.phase !== "over")
+      html += '<span class="figure attacker">' + ATTACKER_SVG + '</span>';
+    html += '</button>';
   });
-  html += '<div class="plank-bank far">الضفة الأخرى — من يعبر المجموعات الثلاث يصل إلى المرحلة الأخيرة</div>';
+  html += '</div></div>';
+  html += g >= CONFIG.plankGroups
+    ? '<div class="plank-bank far">الضفة الأخرى — من يعبر المجموعات الثلاث يصل إلى المرحلة الأخيرة</div>'
+    : '<div class="context-strip next">بعد هذه المجموعة: ' + PLANK_GROUP_NAMES[g] + ' — أربعة ألواح</div>';
   html += '<div class="plank-foot">قبل كل مجموعة انقر لوحاً من المجموعة الحالية لتجعله الفاسد المخفي، أو أبقِ مكانه وابدأ. ' +
     'اللوح الفاسد ينكسر بالمهاجم فيسقط في الخندق ويخرج، والسليم يقدّمه للمجموعة التالية.</div>';
   html += '</section>';
@@ -2889,13 +3335,13 @@ function orderPanelHTML(st){
   var busy = st.phase === "animating";
   var devReady = devastatingReady(st);
   var devNote = !defLeader.alive
-    ? '<span class="cooldown">أُلغيت: خرج قائد المدافعين</span>'
+    ? '<span class="cooldown">أُلغيت: خرج القائد</span>'
     : devReady ? '<span class="ready">جاهزة الآن</span>'
     : '<span class="cooldown">تنتظر ' + st.devastatingCooldown +
-      (st.devastatingCooldown === 1 ? " جولة" : " جولتين") + ' بعد</span>';
+      (st.devastatingCooldown === 1 ? " جولة" : " جولتين") + '</span>';
   var protectNote = !defLeader.alive
     ? '<span class="cooldown">أُلغيت: خرج القائد</span>'
-    : '<span class="ready">الدرع يقلل التركيز إلى النصف</span>';
+    : '<span class="ready">درع: نصف التركيز</span>';
   function btn(key, title, desc, note, disabled){
     return '<button type="button" class="order-btn" data-order="' + key + '" aria-pressed="' +
       (st.order === key ? "true" : "false") + '"' + (disabled || busy ? " disabled" : "") +
@@ -2910,13 +3356,13 @@ function orderPanelHTML(st){
           (st.round % CONFIG.waterEnemyLeaderDevastatingEvery === 0 ? " — وفتاكته في هذه الجولة!" : ".")
         : "خرج قائد المهاجمين: توقف تركيزهم المكثف وفتاكته وضعفت إصابتهم.") +
     '</p><div class="order-grid">' +
-    btn("devastating", "1) رشة القائد الفتاكة",
+    btn("devastating", "1) الفتاكة",
         "برشاش القائد القوي: تصيب الهدف ومن بجانبه فتفقع دائرتيهما إن صحت (طبقة واحدة إن كان القائد)، ومنطقتها الصحيحة أضيق.",
         devNote, !devReady) +
-    btn("focused", "2) رشة مركزة",
+    btn("focused", "2) مركزة",
         "على هدف واحد بمنطقة صحيحة " + (defLeader.alive ? "أوسع قليلاً" : "ضيقة لضعف المعنويات") +
         "، وإن كان قائد المهاجمين كسرت طبقة من دائرته الذهبية.",
-        '<span class="ready">متاحة كل جولة</span>', false) +
+        '<span class="ready">كل جولة</span>', false) +
     btn("protect", "3) حماية القائد",
         "درع مائي حول قائدك يقلل الرش المكثف عليه في هذه الجولة إلى النصف، ورشتها تفقع مقاتلاً عادياً ولا تكسر طبقة قائد المهاجمين.",
         protectNote, !defLeader.alive) +
@@ -2928,7 +3374,8 @@ function renderWaterMap(st){
   var defAlive = waterAlive(st.defenders).length, attAlive = waterAlive(st.attackers).length;
   var defLeader = waterLeader(st.defenders), attLeader = waterLeader(st.attackers);
   var many = st.teamSize > 12 ? " many" : "";
-  var html = '<section class="water-wrap" aria-label="ساحة حرب الرشاشات المائية ومعركة القادة بين المدافعين والمهاجمين">';
+  var roundAnim = focusAnim(7, st.round, "الجولة " + st.round);
+  var html = '<section class="water-wrap" aria-label="ساحة حرب الرشاشات المائية ومعركة القادة بين المدافعين والمهاجمين">' + roundAnim.flash;
   html += '<div class="water-head">' +
     '<span class="water-chip def">مدافعون باقون ' + defAlive + ' / ' + st.teamSize + '</span>' +
     '<span class="water-chip att">مهاجمون باقون ' + attAlive + ' / ' + st.teamSize + '</span>' +
@@ -2942,10 +3389,10 @@ function renderWaterMap(st){
   html += moraleHTML(st);
   html += orderPanelHTML(st);
   html += '<div class="water-arena" id="waterArena">' +
-    '<div class="team-panel def"><h3>فريق المدافعين (أنت وقائدك)</h3><div class="fighters' + many + '">' +
+    '<div class="team-panel def"><h3>المدافعون (أنت وقائدك)</h3><div class="fighters' + many + '">' +
       st.defenders.map(function(f){ return fighterHTML(st, f, "def"); }).join("") + '</div></div>' +
     '<div class="vs-col"><span class="vs-badge">معركة<br>القادة</span></div>' +
-    '<div class="team-panel att"><h3>فريق المهاجمين وقائدهم</h3><div class="fighters' + many + '">' +
+    '<div class="team-panel att"><h3>المهاجمون وقائدهم</h3><div class="fighters' + many + '">' +
       st.attackers.map(function(f){ return fighterHTML(st, f, "att"); }).join("") + '</div></div>' +
     '<svg class="water-streams" id="waterStreams" aria-hidden="true"></svg>' +
     '</div>';
@@ -2957,16 +3404,15 @@ function renderWaterMap(st){
       (50 + popHalf) + "%,#f2c94c " + (50 + popHalf) + "% " + (50 + wetHalf) +
       "%,#6b7280 " + (50 + wetHalf) + "% 100%)";
     var aimTitle = st.phase === "order"
-      ? "اختر أمراً من أوامر القائد الثلاثة أولاً، ثم اختر الهدف"
+      ? "اختر أمراً من الثلاثة أولاً، ثم الهدف"
       : st.phase === "target"
-        ? "أمرك: " + info.label + " — اختر مهاجماً هدفاً بالنقر عليه، فيبدأ مؤشر التصويب بالتحرك"
-        : "أمرك: " + info.label + " — اضغط «رش الماء» عندما يقف المؤشر في المنطقة الصحيحة الحمراء";
+        ? "أمرك: " + info.label + " — اختر مهاجماً هدفاً"
+        : "أمرك: " + info.label + " — رش عندما يقف المؤشر في الأحمر";
     html += '<div class="aim-zone"><div class="aim-title">' + aimTitle +
       '</div><div class="aim-bar" aria-hidden="true" style="background:' + gradient +
       '"><span class="aim-marker" id="waterAimMarker" style="left:' + st.aimX + '%"></span></div>' +
-      '<div class="aim-labels"><span>بعيد: خطأ</span><span>قريب: رشّ</span><span>صحيح: ' +
-      (info.key === "protect" ? "فقع" : "فقع/كسر طبقة") +
-      '</span><span>قريب: رشّ</span><span>بعيد: خطأ</span></div></div>';
+      '<div class="aim-labels"><span>بعيد</span><span>قريب</span><span>صحيح</span>' +
+      '<span>قريب</span><span>بعيد</span></div></div>';
   }
   if (st.phase === "over"){
     html += '<div class="final-banner ' + (st.lastResult.defendersWin ? "win" : "lose") + '">' +
@@ -3032,6 +3478,7 @@ function chooseWaterTarget(st, id){
     (neighbor ? "، و" + fighterName(neighbor, "att") + " في مدى الرش الفتاك بجانبه." : "."), "");
   render();
   startWaterAim(st);
+  followFighter("att-" + id);
 }
 
 function startWaterAim(st){
@@ -3090,6 +3537,7 @@ function waterPopFx(key, text){
   var node = arena ? arena.querySelector('[data-fighter="' + key + '"]') : null;
   if (!node) return;
   node.classList.add("popped-now");
+  if (node.scrollIntoView) node.scrollIntoView({ block: "nearest", inline: "nearest" });
   var f = document.createElement("span");
   f.className = "pop-txt";
   f.textContent = text;
@@ -3623,6 +4071,7 @@ function renderPhase(){
       btns += '<button class="btn blue" type="button" id="nextStageBtn" data-next-stage="' + nextStage + '">' + nextLabel + '</button>';
     if (currentStage === 7)
       btns += '<button class="btn blue" type="button" id="newCampaignBtn">حملة جديدة</button>';
+    btns += '<button class="btn" type="button" id="reportBtn">التقرير والسجل</button>';
     btns += '<button class="btn" type="button" id="toCampaignBtn">اختيار المرحلة</button>';
   }
   el("phaseButtons").innerHTML = btns;
@@ -3643,6 +4092,7 @@ function renderPhase(){
       randomDoors4(st); sfx("move");
       addLog(st, "وُزّعت الأنواع عشوائياً: بابا نجاح وباب شبك وباب صلب وباب مدافع. عدّل التوزيع باختيار النوع ثم الباب إن شئت.", "");
     }
+    focusStation = 0; focusRow = 0;
     setResult(st, null);
     render();
   });
@@ -3651,6 +4101,7 @@ function renderPhase(){
     else if (currentStage === 2) st.stones.forEach(function(s){ s.mined = false; });
     else if (currentStage === 3) st.pits.forEach(function(p){ p.defender = false; });
     else st.doors4.forEach(function(d){ d.type = "success"; });
+    focusStation = 0; focusRow = 0;
     sfx("remove"); setResult(st, null); render();
   });
   if (el("repositionBtn")) el("repositionBtn").addEventListener("click", function(){
@@ -3674,6 +4125,7 @@ function renderPhase(){
   });
   if (el("newCampaignBtn")) el("newCampaignBtn").addEventListener("click", askNewCampaign);
   if (el("toCampaignBtn")) el("toCampaignBtn").addEventListener("click", showCampaign);
+  if (el("reportBtn")) el("reportBtn").addEventListener("click", openDrawer);
 
   el("log").innerHTML = hideSecrets(st)
     ? '<li>سجل الأحداث مخفي أثناء دور اللاعب الثاني (المهاجم) حتى لا تنكشف أماكن المدافعين والألغام والأنواع المخفية.</li>'
@@ -3717,30 +4169,34 @@ function renderPhase(){
 function render(){
   syncSetupUI();
   renderHUD();
+  document.body.classList.toggle("playing", view === "game");
+  document.body.dataset.stage = view === "game" ? String(currentStage) : "";
   el("campaignView").hidden = view !== "campaign";
   el("gameView").hidden = view !== "game";
   el("actionbar").hidden = view !== "game";
   if (view === "campaign"){
+    closeDrawer();
     renderCampaign();
     saveProgress();
     return;
   }
   var st = S();
+  applyFocusDefaults(st);
   el("trainingBadge").hidden = !st.training;
   el("gameTitle").textContent = currentStage === 1
-    ? "المرحلة الأولى: الأبواب — 10 مهاجمين"
+    ? "الأولى: الأبواب — 10 مهاجمين"
     : currentStage === 2
-      ? "المرحلة الثانية: القفز على الأحجار المفخخة — 10 مهاجمين"
+      ? "الثانية: الأحجار المفخخة — 10"
       : currentStage === 3
-        ? "المرحلة الثالثة: الحفر — 10 مهاجمين"
+        ? "الثالثة: الحفر — 10 مهاجمين"
         : currentStage === 4
-          ? "المرحلة الرابعة: أبواب النجاح والشبك — 10 مهاجمين"
+          ? "الرابعة: النجاح والشبك — 10"
           : currentStage === 6
-            ? "المرحلة السادسة الإضافية: الألواح المتكسرة فوق الخندق — " + totalOf(st) + " مهاجماً"
+            ? "السادسة: الألواح — " + totalOf(st) + " مهاجماً"
             : currentStage === 7
-              ? "المرحلة الأخيرة: حرب الرشاشات المائية — " + st.teamSize + " ضد " + st.teamSize
-              : "المرحلة الخامسة: السير على الحبل — 10 مهاجمين";
-  el("methodCard").hidden = currentStage !== 1;
+              ? "الأخيرة: الرشاشات — " + st.teamSize + " ضد " + st.teamSize
+              : "الخامسة: السير على الحبل — 10";
+  el("methodCard").hidden = !(currentStage === 1 && st.phase === "setup");
   renderPath();
   if (currentStage === 1) renderDoorsMap(st);
   else if (currentStage === 2) renderStonesMap(st);
@@ -3780,6 +4236,9 @@ function openStage(n){
   }
   currentStage = n;
   view = "game";
+  lastPhaseKey = null;
+  lastFocusRenderKey = null;
+  closeDrawer();
   if (n === 1) buildRules();
   if (twoPlayerStage(S())){
     if (S().phase === "attacker") showPass("attacker");
@@ -3794,6 +4253,9 @@ function showCampaign(){
   stopWaterAim();
   if (currentStage === 7 && S() && S().phase === "aim") S().phase = S().order ? "target" : "order";
   view = "campaign";
+  lastPhaseKey = null;
+  lastFocusRenderKey = null;
+  closeDrawer();
   render();
   window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
 }
@@ -3805,6 +4267,9 @@ function restartStage(){
   var training = st.training || stageCompleted(currentStage) ||
     (currentStage === 7 && !finalAttackerCount());
   stageStates[currentStage] = freshStageState(currentStage, training);
+  lastPhaseKey = null;
+  lastFocusRenderKey = null;
+  closeDrawer();
   if (currentStage === 1) buildRules();
   if (twoPlayerStage(S()) && ["setup","move","between"].indexOf(S().phase) >= 0) showPass("defender");
   render();
@@ -3851,7 +4316,13 @@ function onDoorClick(id){
       setResult(st, "info", "اكتمل مدافعو " + stationName(st, d.station) + " (" + methodOf(st).quotas[d.station] + "/" +
                 methodOf(st).quotas[d.station] + "). أزل مدافعاً منها أولاً لتنقله إلى هذا الباب.");
       render(); return;
-    } else { d.defender = true; sfx("place"); }
+    } else {
+      d.defender = true; sfx("place");
+      if (stageDefenders(st, d.station) >= methodOf(st).quotas[d.station]){
+        var nxtStation = firstIncompleteStation(st, d.station + 1);
+        if (nxtStation !== null) focusStation = nxtStation;
+      }
+    }
     setResult(st, null);
     render();
     return;
@@ -3901,7 +4372,13 @@ function onStoneClick(id){
         setResult(st, "info", "زرعت الألغام الخمسة كلها (" + CONFIG.minesTotal + "/" + CONFIG.minesTotal +
                   "). أزل لغماً من صف آخر أولاً، أو انقر حجراً في صف فيه لغم لنقل لغمه إليه.");
         render(); return;
-      } else { s.mined = true; sfx("place"); }
+      } else {
+        s.mined = true; sfx("place");
+        if (mineCount(st) < CONFIG.minesTotal){
+          var nxtRow = firstUnminedRow(st, s.row + 1);
+          if (nxtRow !== null) focusRow = nxtRow;
+        }
+      }
     }
     setResult(st, null);
     render();
@@ -4767,8 +5244,6 @@ function startRopeWalk(st){
   addLog(st, "خرج المهاجم " + st.attackerNo + " من 10 من برج البداية وبدأ يسير على الحبل فوق الوادي وتوازنه 100، ومدفعك جاهز بـ4 قذائف ومؤشر التصويب يتحرك تحت الحبل.", "");
   sfx("step");
   render();
-  var wrap = document.querySelector(".rope-wrap");
-  if (wrap) wrap.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
   stopRopeTimers();
   var aimSpeed = reducedMotion ? 22 : 42;   // نسبة مئوية من عرض المشهد في الثانية
   ropeAimTimer = setInterval(function(){
@@ -5332,6 +5807,15 @@ el("mainAction").addEventListener("click", function(){
   }
 });
 el("backBtn").addEventListener("click", showCampaign);
+el("detailsBtn").addEventListener("click", openDrawer);
+el("drawerClose").addEventListener("click", closeDrawer);
+el("drawerBackdrop").addEventListener("click", closeDrawer);
+el("stripToggle").addEventListener("click", function(){
+  var strip = el("phaseStrip");
+  var expanded = strip.classList.toggle("expanded");
+  this.setAttribute("aria-expanded", expanded ? "true" : "false");
+  this.textContent = expanded ? "طيّ النص" : "النص كاملاً";
+});
 el("restartBtn").addEventListener("click", restartStage);
 el("newCampaignTopBtn").addEventListener("click", askNewCampaign);
 el("confirmNewCampaignBtn").addEventListener("click", newCampaign);
@@ -5345,6 +5829,8 @@ function setMethod(mode){
   var st = stageStates[1];
   if (!st || st.phase === "animating" || st.method === mode) return;
   stageStates[1] = createStage1(mode, st.training || stageCompleted(1));
+  lastPhaseKey = null;
+  lastFocusRenderKey = null;
   buildRules();
   addLog(stageStates[1], mode === "fixed"
     ? "اخترت طريقة «أبواب ثابتة»: 5 أبواب في كل محطة، والمدافعون 1-1-1-2-2."
@@ -5416,6 +5902,7 @@ document.addEventListener("keydown", function(e){
   if (e.key === "Escape"){
     hideOverlay("rulesOverlay");
     hideOverlay("confirmOverlay");
+    closeDrawer();
   }
   if ((e.key === " " || e.key === "Spacebar") && view === "game" &&
       !(e.target && (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA"))){
