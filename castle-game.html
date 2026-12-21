@@ -942,6 +942,50 @@
   body.playing .plank-foot{display:none}
   @media (max-width:640px){body.playing .fighter .fname{font-size:.54rem}}
 
+
+  /* ===== معلومات وإعدادات خلف أزرار، ولعب نظيف بملء الشاشة ===== */
+  #settingsOverlay{z-index:95}
+  #confirmOverlay{z-index:100}
+  .settings-sheet .setup-card,.settings-sheet .method-card{box-shadow:none;margin-bottom:12px}
+  .settings-sheet .method-card{margin-top:0}
+  .settings-actions .btn{flex:1 1 42%}
+  .settings-done{min-width:180px;padding:14px 28px;font-size:1.12rem}
+  body.playing .settings-sheet .method-seg{flex-direction:column}
+  body.playing .settings-sheet .method-seg .m-detail{display:block}
+  #infoCurrent{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+  #infoCurrent h3{margin-top:0}
+  /* أثناء اللعب: لا شرح ولا إعدادات على الشاشة، عنوان قصير وسطر حالة فقط */
+  body.playing #rulesBtn,body.playing #settingsBtn{display:none}
+  body.playing .phase-strip{padding:6px 12px;margin-top:6px}
+  body.playing .phase-strip .phase-text{display:none}
+  body.playing .phase-strip .phase-title{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.playing .phase-strip .result-banner.show{-webkit-line-clamp:2;margin-top:4px}
+  body.playing .wrap{padding-bottom:calc(var(--actionbar-h,92px) + 8px)}
+  body.playing .game-top .btn{flex:none}
+  /* الشريط السفلي الثابت: الحالة والسابق/التالي وكل أزرار التوزيع والتحريك والبدء */
+  .actionbar-in{flex-direction:column;align-items:stretch;gap:7px}
+  .actionbar .msg{flex:none;text-align:center}
+  .action-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .action-buttons #phaseButtons{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:8px;margin-top:0}
+  .action-buttons #phaseButtons:empty{display:none}
+  .action-buttons #phaseButtons .btn{flex:1 1 30%;min-width:0;padding:10px 8px;font-size:.92rem;line-height:1.4}
+  .actionbar #mainAction{flex:1 1 34%;min-width:0;max-width:none}
+  #focusSlot:empty{display:none}
+  #focusSlot .focus-bar{margin-bottom:0}
+  #focusSlot .focus-chip{min-height:40px}
+  .toast{bottom:calc(var(--actionbar-h,92px) + 14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  @media (max-width:560px){
+    .hud-in{gap:6px}
+    .icon-btn{font-size:.86rem;padding:5px 11px}
+    body.playing .game-top .btn{font-size:.8rem;padding:5px 9px}
+    .actionbar .msg{font-size:.86rem;line-height:1.45}
+    .action-buttons #phaseButtons .btn{font-size:.86rem;padding:9px 6px}
+    .actionbar #mainAction{font-size:.95rem;padding:10px 8px}
+    #focusSlot .focus-nav{padding:5px 7px;font-size:.8rem}
+    #focusSlot .focus-chip{min-height:38px}
+    #focusSlot .focus-chip small{font-size:.6rem}
+  }
+
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
     html{scroll-behavior:auto}
@@ -970,8 +1014,8 @@
     <span class="stat" id="roundStatWrap" hidden><small>الجولة</small><span id="roundStat">1</span></span>
     <span class="stat" id="pointsStatWrap" hidden><small>نقاط المدافعين</small><span id="pointsStat">0</span></span>
     <span class="spacer"></span>
-    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true"></button>
-    <button class="icon-btn" id="rulesBtn" type="button" aria-label="القواعد والخريطة">القواعد</button>
+    <button class="icon-btn" id="rulesBtn" type="button" aria-label="معلومات اللعبة: القواعد والخريطة">معلومات اللعبة</button>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات">الإعدادات</button>
   </div>
 </header>
 
@@ -1017,37 +1061,7 @@
   <!-- ===== شاشة اختيار المرحلة ===== -->
   <section class="campaign" id="campaignView" aria-labelledby="campaignTitle">
     <h2 id="campaignTitle">حملة الخمسين مهاجماً</h2>
-    <p class="sub">رصيد الحملة <b>50 مهاجماً</b>، والمراحل تُفتح <b>بالترتيب</b>: لا تُفتح الثانية إلا بعد إنهاء الأولى، ولا الثالثة إلا بعد الثانية، وهكذا حتى الأخيرة.
-      في كل مرحلة من المراحل 1–5 يتحرك <b>10 جدد فقط</b> من الخمسين، ومن يعبر يُحسب عابراً ولا يعود للمرحلة التالية، ومن يُمسك أو ينفجر أو يسقط يخرج.
-      إذا عبر <b>أكثر من 10</b> من المراحل 1–5 ظهرت <b>المرحلة السادسة الإضافية «الألواح المتكسرة فوق الخندق»</b> قبل الأخيرة؛ وإن عبر 10 أو أقل تُتخطى وتنتقل مباشرة إلى حرب الرشاشات المائية.
-      المراحل المنتهية يمكن دخولها <b>للتدريب فقط</b> دون تغيير أرقام الحملة، وتقدّمك محفوظ في هذا المتصفح.</p>
-    <section class="setup-card" aria-label="إعدادات الحملة">
-      <h3>إعدادات الحملة — اختر قبل أن تبدأ</h3>
-      <div class="setup-grid">
-        <div class="setup-box">
-          <h3>مستوى الصعوبة</h3>
-          <div class="seg" role="group" aria-label="مستوى الصعوبة">
-            <button type="button" data-level="easy" aria-pressed="false">سهل</button>
-            <button type="button" data-level="normal" aria-pressed="true">عادي</button>
-            <button type="button" data-level="hard" aria-pressed="false">صعب</button>
-          </div>
-          <p class="hint">يؤثر في ذكاء اختيارات المهاجمين وذاكرتهم، وفي هبّات ريح الحبل واحتمالات إصابة المهاجمين في المعركة الأخيرة.</p>
-        </div>
-        <div class="setup-box">
-          <h3>وضع اللعب</h3>
-          <div class="seg" role="group" aria-label="وضع اللعب">
-            <button type="button" data-players="1" aria-pressed="true">لاعب واحد</button>
-            <button type="button" data-players="2" aria-pressed="false">لاعبان — تمرير الهاتف</button>
-          </div>
-          <p class="hint">في وضع اللاعبين: الأول مدافع يوزّع سراً، ثم شاشة تمرير تخفي التوزيع، والثاني مهاجم يختار بنفسه الأبواب والأحجار والحفر وأبواب النجاح والألواح.</p>
-        </div>
-      </div>
-      <p class="hint" id="setupHint"></p>
-    </section>
-    <div class="campaign-actions">
-      <button class="btn danger" type="button" id="newCampaignTopBtn">حملة جديدة</button>
-      <span class="hint">تصفّر الحملة كلها بعد تأكيدك، وتعود المراحل مقفلة من جديد إلا الأولى.</span>
-    </div>
+    <p class="sub">50 مهاجماً، والمراحل تُفتح بالترتيب. الشرح الكامل في زر <b>«معلومات اللعبة»</b>، والصعوبة ووضع اللعب في زر <b>«الإعدادات»</b> في الأعلى.</p>
     <div class="campaign-total">
       <div class="nums">
         <span><small>لم يلعبوا بعد</small> <span id="totalWaiting">50</span> / 50</span>
@@ -1076,27 +1090,10 @@
       <h2 id="gameTitle"></h2>
       <span class="training-badge" id="trainingBadge" hidden>وضع التدريب — لا تتغير أرقام الحملة</span>
       <span class="spacer"></span>
-      <button class="btn" type="button" id="detailsBtn" aria-label="السجل والتفاصيل">السجل</button>
-      <button class="btn" type="button" id="backBtn" aria-label="اختيار المرحلة">المراحل</button>
+      <button class="btn" type="button" id="gameInfoBtn" aria-label="معلومات اللعبة: القواعد والخريطة">معلومات اللعبة</button>
+      <button class="btn" type="button" id="gameSettingsBtn" aria-label="الإعدادات">الإعدادات</button>
     </div>
 
-    <section class="card method-card" id="methodCard" aria-labelledby="methodTitle">
-      <h3 id="methodTitle">طريقة أبواب المرحلة الأولى</h3>
-      <p class="phase-text">الخيار لك أنت لاعب المدافعين. تبديل الطريقة يعيد المرحلة الأولى من البداية بتمركز جديد بحسبها.</p>
-      <div class="seg method-seg" role="group" aria-label="طريقة الأبواب">
-        <button type="button" id="methodFixed" aria-pressed="true">
-          <span class="m-title">أبواب ثابتة<span class="m-default">الافتراضية</span></span>
-          <span class="m-detail">5 أبواب في كل محطة من المحطات الخمس، ثم باب خروج</span>
-          <span class="m-detail">المدافعون من الأولى إلى الخامسة: <span dir="ltr">1-1-1-2-2</span></span>
-        </button>
-        <button type="button" id="methodShrinking" aria-pressed="false">
-          <span class="m-title">أبواب متقلّصة</span>
-          <span class="m-detail">أبواب المحطات: <span dir="ltr">5-5-4-3-2</span>، ثم باب خروج</span>
-          <span class="m-detail">المدافعون من الأولى إلى الخامسة: <span dir="ltr">1-1-1-1-1</span></span>
-        </button>
-      </div>
-      <p class="hint">في «الأبواب الثابتة» يبقى للمهاجم أبواب آمنة يبحث عنها رغم مدافعَي الرابعة والخامسة، لأن أبواب كل محطة خمسة. وفي «المتقلّصة» مدافع واحد فقط في كل محطة، لأن تقلّص الأبواب نفسه يرفع الخطر تدريجياً.</p>
-    </section>
 
     <nav class="path" id="path" aria-label="تقدم المهاجم الحالي"></nav>
 
@@ -1104,13 +1101,9 @@
       <div class="phase-strip-main">
         <div class="phase-head-row">
           <h3 class="phase-title" id="phaseTitle"></h3>
-          <button class="strip-toggle" type="button" id="stripToggle" aria-expanded="false">النص كاملاً</button>
         </div>
         <p class="phase-text" id="phaseText"></p>
         <div class="result-banner" id="resultBanner" role="status"></div>
-      </div>
-      <div class="phase-strip-side">
-        <div class="btn-row" id="phaseButtons"></div>
       </div>
     </section>
 
@@ -1131,16 +1124,9 @@
 
         <section class="card">
           <h3>الصعوبة ووضع اللعب</h3>
-          <div class="seg" role="group" aria-label="مستوى الصعوبة">
-            <button type="button" data-level="easy" aria-pressed="false">سهل</button>
-            <button type="button" data-level="normal" aria-pressed="true">عادي</button>
-            <button type="button" data-level="hard" aria-pressed="false">صعب</button>
-          </div>
           <p class="hint" id="modeLine"></p>
           <p class="hint" id="diffHint"></p>
-          <div class="btn-row">
-            <button class="btn" type="button" id="restartBtn">إعادة المرحلة من البداية</button>
-          </div>
+          <p class="hint">تغيير الصعوبة ووضع اللعب والصوت من زر «الإعدادات» في الأعلى.</p>
         </section>
 
         <section class="card">
@@ -1163,7 +1149,11 @@
 <div class="actionbar" id="actionbar" hidden>
   <div class="actionbar-in">
     <div class="msg" id="actionMsg" aria-live="polite"></div>
-    <button class="btn primary" type="button" id="mainAction"></button>
+    <div id="focusSlot"></div>
+    <div class="action-buttons">
+      <div class="btn-row" id="phaseButtons"></div>
+      <button class="btn primary" type="button" id="mainAction"></button>
+    </div>
   </div>
 </div>
 
@@ -1214,7 +1204,7 @@
     <p class="splash-best" id="splashBest"></p>
     <div class="splash-actions">
       <button class="btn primary" type="button" id="startBtn">ابدأ اللعب</button>
-      <button class="btn" type="button" id="splashRulesBtn">القواعد والخريطة</button>
+      <button class="btn" type="button" id="splashRulesBtn">معلومات اللعبة</button>
     </div>
   </div>
 </div>
@@ -1233,9 +1223,13 @@
 <div class="overlay" id="rulesOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 id="rulesTitle">قواعد لعبة الحصن وخريطتها</h2>
+      <h2 id="rulesTitle">معلومات اللعبة — القواعد والخريطة</h2>
       <button class="sheet-close" type="button" id="closeRulesTop">إغلاق ✕</button>
     </div>
+    <section id="infoCurrent" hidden>
+      <h3 id="infoCurrentTitle"></h3>
+      <p id="infoCurrentText"></p>
+    </section>
     <h3>الحملة</h3>
     <ul>
       <li>رصيد الحملة <b>50 مهاجماً</b>، وأنت دائماً لاعب <b>المدافعين</b>. في المرحلة الأولى يتحرك <b>10 فقط</b> من الخمسين، والباقون 40 ينتقلون إلى المراحل التالية: <b>10 مهاجمين جدداً لكل مرحلة</b> حتى الخامسة.</li>
@@ -1376,12 +1370,12 @@
     <h3>النقاط والصعوبة</h3>
     <ul>
       <li>نقاط المدافعين: 100 عن كل إمساك أو تفجير أو إيقاع في الشبك أو إسقاط عن الحبل أو إسقاط من لوح فاسد أو فقع دائرة مهاجم في الأخيرة، و50 عن كل طبقة تنكسر من دائرة قائد المهاجمين قبل خروجه، و25 إذا أرجع بابُ رجوعٍ مهاجماً، و150 إضافية عند فوز المدافعين بالمرحلة.</li>
-      <li>تختار <b>مستوى الصعوبة قبل الحملة</b> من شاشة البداية أو شاشة المراحل، ويُقفل بعد أول مهاجم حتى حملة جديدة، ويظهر في تقرير المهاجمين. <b>سهل:</b> المهاجمون يختارون عشوائياً بلا ذاكرة، وهبّات ريح الحبل نادرة، واحتمالات إصابة المهاجمين في المعركة الأخيرة أقل وتركيزهم على قائدك أخف. <b>عادي:</b> يتذكّرون ما انكشف ويتجنّبونه غالباً ويفضّلون المال والتقدّم وباب النجاح والأحجار والحفر والألواح الآمنة المكشوفة، وهبّات الريح واحتمالات الأخيرة معتدلة. <b>صعب:</b> ذاكرة شبه حتمية للخطر المكشوف وتفضيل قوي للطرق الآمنة المكشوفة، وهبّات ريح أكثر، ورش المهاجمين في الأخيرة أشد وتركيزهم المكثف على قائدك أكثف. وفي كل المستويات لا يرى المهاجمون تحريكك السري.</li>
-      <li>زر <b>الصوت والاهتزاز</b> في الأعلى يكتمهما معاً أو يشغّلهما: يهتز الهاتف عند الانفجار والسقوط والوقوع في الشبك وفقع الدائرة وإصابة القائد، ولكل حدث صوته المميز.</li>
+      <li>تختار <b>مستوى الصعوبة قبل الحملة</b> من شاشة البداية أو من زر <b>«الإعدادات»</b> في الأعلى ثم «انتهاء»، ويُقفل بعد أول مهاجم حتى حملة جديدة، ويظهر في تقرير المهاجمين. <b>سهل:</b> المهاجمون يختارون عشوائياً بلا ذاكرة، وهبّات ريح الحبل نادرة، واحتمالات إصابة المهاجمين في المعركة الأخيرة أقل وتركيزهم على قائدك أخف. <b>عادي:</b> يتذكّرون ما انكشف ويتجنّبونه غالباً ويفضّلون المال والتقدّم وباب النجاح والأحجار والحفر والألواح الآمنة المكشوفة، وهبّات الريح واحتمالات الأخيرة معتدلة. <b>صعب:</b> ذاكرة شبه حتمية للخطر المكشوف وتفضيل قوي للطرق الآمنة المكشوفة، وهبّات ريح أكثر، ورش المهاجمين في الأخيرة أشد وتركيزهم المكثف على قائدك أكثف. وفي كل المستويات لا يرى المهاجمون تحريكك السري.</li>
+      <li>زر <b>الصوت والاهتزاز</b> داخل <b>«الإعدادات»</b> يكتمهما معاً أو يشغّلهما: يهتز الهاتف عند الانفجار والسقوط والوقوع في الشبك وفقع الدائرة وإصابة القائد، ولكل حدث صوته المميز.</li>
     </ul>
     <h3>وضع اللاعبين على نفس الجهاز</h3>
     <ul>
-      <li>اختر <b>«لاعبان — تمرير الهاتف»</b> من شاشة البداية أو شاشة المراحل. <b>اللاعب الأول مدافع</b> يوزّع سراً (المدافعون والألغام والحفر وأنواع الأبواب والألواح الفاسدة) ويحرّك بين الأدوار، ثم تظهر <b>شاشة تمرير</b> تخفي التوزيع وسجل الأحداث.</li>
+      <li>اختر <b>«لاعبان — تمرير الهاتف»</b> من شاشة البداية أو من زر <b>«الإعدادات»</b> في الأعلى ثم «انتهاء». <b>اللاعب الأول مدافع</b> يوزّع سراً (المدافعون والألغام والحفر وأنواع الأبواب والألواح الفاسدة) ويحرّك بين الأدوار، ثم تظهر <b>شاشة تمرير</b> تخفي التوزيع وسجل الأحداث.</li>
       <li><b>اللاعب الثاني مهاجم</b> يختار بنفسه بالنقر على الأبواب والأحجار والحفر وأبواب النجاح والألواح بدل الذكاء، والأماكن المخفية لا تظهر له؛ يعتمد على ذاكرته لما انكشف. وبعد كل اختيار تظهر شاشة تمرير تعيد الهاتف للمدافع قبل أن تنكشف أماكنه من جديد.</li>
       <li>في <b>الحبل والمعركة الأخيرة</b> يبقى المدافع يصوّب بالتوقيت كما هو، ويشاهد المهاجم ويشجّع فريقه. كل قواعد المراحل والحملة والتقرير والفتح بالترتيب ومعركة القادة تبقى كما هي في الوضعين.</li>
     </ul>
@@ -1390,7 +1384,72 @@
       <li>قسم <b>الإنجازات</b> في شاشة المراحل محفوظ على الجهاز: إكمال كل مرحلة، مرحلة بلا عابرين، حملة بلا عابرين أو بعابرين قلائل، كسر طبقات قائد المهاجمين وإخراجه، والفوز بالمعركة الأخيرة والحملة.</li>
       <li><b>أفضل نتيجة حملة</b> (أقل عابرين وأعلى نقاط) محفوظة وتظهر في شاشة البداية وشاشة المراحل وتقرير المهاجمين، وتبقى حتى بعد بدء حملة جديدة.</li>
     </ul>
-    <div class="close-row"><button class="btn primary" type="button" id="closeRules">فهمت، هيّا نلعب</button></div>
+    <div class="close-row"><button class="btn primary" type="button" id="closeRules">انتهاء — هيّا نلعب</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="settingsOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet settings-sheet">
+    <div class="sheet-head">
+      <h2 id="settingsTitle">الإعدادات</h2>
+      <button class="sheet-close" type="button" id="settingsCloseTop">انتهاء ✕</button>
+    </div>
+  <section class="setup-card" aria-label="إعدادات الحملة">
+    <h3>إعدادات الحملة — اختر قبل أن تبدأ</h3>
+    <div class="setup-grid">
+      <div class="setup-box">
+        <h3>مستوى الصعوبة</h3>
+        <div class="seg" role="group" aria-label="مستوى الصعوبة">
+          <button type="button" data-level="easy" aria-pressed="false">سهل</button>
+          <button type="button" data-level="normal" aria-pressed="true">عادي</button>
+          <button type="button" data-level="hard" aria-pressed="false">صعب</button>
+        </div>
+        <p class="hint">يؤثر في ذكاء اختيارات المهاجمين وذاكرتهم، وفي هبّات ريح الحبل واحتمالات إصابة المهاجمين في المعركة الأخيرة.</p>
+      </div>
+      <div class="setup-box">
+        <h3>وضع اللعب</h3>
+        <div class="seg" role="group" aria-label="وضع اللعب">
+          <button type="button" data-players="1" aria-pressed="true">لاعب واحد</button>
+          <button type="button" data-players="2" aria-pressed="false">لاعبان — تمرير الهاتف</button>
+        </div>
+        <p class="hint">في وضع اللاعبين: الأول مدافع يوزّع سراً، ثم شاشة تمرير تخفي التوزيع، والثاني مهاجم يختار بنفسه الأبواب والأحجار والحفر وأبواب النجاح والألواح.</p>
+      </div>
+    </div>
+    <p class="hint" id="setupHint"></p>
+  </section>
+  <section class="card method-card" id="methodCard" aria-labelledby="methodTitle">
+    <h3 id="methodTitle">طريقة أبواب المرحلة الأولى</h3>
+    <p class="phase-text">الخيار لك أنت لاعب المدافعين، ويُغيَّر من داخل المرحلة الأولى. تبديل الطريقة يعيد المرحلة الأولى من البداية بتمركز جديد بحسبها، ثم اضغط «انتهاء» لتعود إلى توزيع المدافعين.</p>
+    <div class="seg method-seg" role="group" aria-label="طريقة الأبواب">
+      <button type="button" id="methodFixed" aria-pressed="true">
+        <span class="m-title">أبواب ثابتة<span class="m-default">الافتراضية</span></span>
+        <span class="m-detail">5 أبواب في كل محطة من المحطات الخمس، ثم باب خروج</span>
+        <span class="m-detail">المدافعون من الأولى إلى الخامسة: <span dir="ltr">1-1-1-2-2</span></span>
+      </button>
+      <button type="button" id="methodShrinking" aria-pressed="false">
+        <span class="m-title">أبواب متقلّصة</span>
+        <span class="m-detail">أبواب المحطات: <span dir="ltr">5-5-4-3-2</span>، ثم باب خروج</span>
+        <span class="m-detail">المدافعون من الأولى إلى الخامسة: <span dir="ltr">1-1-1-1-1</span></span>
+      </button>
+    </div>
+    <p class="hint">في «الأبواب الثابتة» يبقى للمهاجم أبواب آمنة يبحث عنها رغم مدافعَي الرابعة والخامسة، لأن أبواب كل محطة خمسة. وفي «المتقلّصة» مدافع واحد فقط في كل محطة، لأن تقلّص الأبواب نفسه يرفع الخطر تدريجياً.</p>
+  </section>
+    <section class="setup-card" aria-label="الصوت والاهتزاز">
+      <h3>الصوت والاهتزاز</h3>
+      <button class="btn" type="button" id="soundBtn" aria-pressed="true"></button>
+      <p class="hint">يهتز الهاتف عند الانفجار والسقوط والوقوع في الشبك وفقع الدائرة وإصابة القائد، ولكل حدث صوته. هذا الزر يكتمهما معاً أو يشغّلهما.</p>
+    </section>
+    <section class="setup-card" aria-label="أزرار المرحلة والحملة">
+      <h3>المرحلة والحملة</h3>
+      <div class="btn-row settings-actions">
+        <button class="btn" type="button" id="detailsBtn">السجل والتقرير</button>
+        <button class="btn" type="button" id="backBtn">اختيار المرحلة</button>
+        <button class="btn" type="button" id="restartBtn">إعادة المرحلة من البداية</button>
+        <button class="btn danger" type="button" id="newCampaignTopBtn">حملة جديدة</button>
+      </div>
+      <p class="hint">«حملة جديدة» تصفّر الحملة كلها بعد تأكيدك، وتعود المراحل مقفلة من جديد إلا الأولى. «السجل والتقرير» و«اختيار المرحلة» و«إعادة المرحلة» تعمل أثناء اللعب داخل مرحلة.</p>
+    </section>
+    <div class="close-row"><button class="btn primary settings-done" type="button" id="settingsDoneBtn">انتهاء</button></div>
   </div>
 </div>
 
@@ -1722,6 +1781,16 @@ function syncSetupUI(){
       "». مستوى الصعوبة يُختار قبل الحملة، فابدأ حملة جديدة إن أردت تغييره."
     : "المستوى الحالي «" + levelInfo().label + "» ووضع اللعب «" + playersLabel() +
       "». اخترهما الآن قبل بدء الحملة؛ فبعد أول مهاجم يُقفل مستوى الصعوبة حتى حملة جديدة.";
+  var inGame = view === "game";
+  ["detailsBtn","backBtn","restartBtn"].forEach(function(id){
+    var b = el(id); if (b && !inGame) b.disabled = true;
+  });
+  var stNow = inGame ? S() : null;
+  var methodLocked = !(inGame && currentStage === 1 && stNow && stNow.phase !== "animating" &&
+    !(twoPlayerStage(stNow) && stNow.phase === "attacker"));
+  ["methodFixed","methodShrinking"].forEach(function(id){
+    var b = el(id); if (b) b.disabled = methodLocked;
+  });
   var sb = el("splashBest");
   if (sb){
     var bt = bestText();
@@ -2494,8 +2563,7 @@ function renderHUD(){
   el("campaignCrossed").textContent = tot.crossed;
   el("campaignCaught").textContent = tot.caught;
   el("soundBtn").innerHTML = (settings.sound ? ICONS.soundOn : ICONS.soundOff) +
-    (view === "game" ? (settings.sound ? "الصوت" : "صامت")
-                     : (settings.sound ? "الصوت والاهتزاز يعملان" : "الصوت والاهتزاز صامتان"));
+    (settings.sound ? "الصوت والاهتزاز يعملان — اضغط للكتم" : "الصوت والاهتزاز صامتان — اضغط للتشغيل");
   el("soundBtn").setAttribute("aria-pressed", settings.sound ? "true" : "false");
 
   var inGame = view === "game";
@@ -2516,10 +2584,10 @@ function renderHUD(){
       : currentStage === 4 ? "الرابعة: النجاح والشبك"
       : currentStage === 5 ? "الخامسة: السير على الحبل"
       : currentStage === 6 ? "السادسة الإضافية: الألواح" : "الأخيرة: الرشاشات المائية";
-    el("attackerStat").textContent = Math.min(st.attackerNo, totalOf(st)) + " من " + totalOf(st);
-    el("crossedStat").textContent = st.crossed + " / " + totalOf(st);
+    el("attackerStat").textContent = Math.min(st.attackerNo, totalOf(st)) + "/" + totalOf(st);
+    el("crossedStat").textContent = st.crossed;
     el("caughtLabel").textContent = caughtWord(currentStage);
-    el("caughtStat").textContent = st.caught + " / " + totalOf(st);
+    el("caughtStat").textContent = st.caught;
     el("remainingStat").textContent = remaining(st);
     el("stepsLabel").textContent = currentStage === 4 || currentStage === 6 ? "مجموعة المهاجم" : "خطوات المهاجم";
     el("stepsStat").textContent = currentStage === 4 ? st.setNo + "/" + CONFIG.doorSets
@@ -2539,11 +2607,7 @@ function renderHUD(){
     el("pointsStat").textContent = st.points;
   }
   el("goalText").innerHTML = view === "campaign"
-    ? "أنت تلعب <b>للمدافعين</b> في حملة من <b>50 مهاجماً</b> تُفتح مراحلها <b>بالترتيب</b>: لا تُفتح الثانية إلا بعد إنهاء الأولى، وهكذا حتى الأخيرة. " +
-      "في كل مرحلة من المراحل 1–5 يتحرك <b>10 جدد فقط</b> من الرصيد، ومن يعبر لا يعود للمرحلة التالية. " +
-      "وإن عبر <b>أكثر من 10</b> ظهرت <b>السادسة الإضافية «الألواح المتكسرة فوق الخندق»</b> قبل الأخيرة، وإن عبر 10 أو أقل تُخطّيت. " +
-      "المراحل المنتهية للتدريب فقط دون تغيير أرقام الحملة، وتقدّمك وإنجازاتك وأفضل نتيجتك محفوظة في هذا المتصفح. " +
-      "اختر <b>مستوى الصعوبة ووضع اللعب</b> (لاعب واحد أو لاعبان بتمرير الهاتف) قبل بدء الحملة."
+    ? "أنت قائد <b>المدافعين</b> في حملة 50 مهاجماً. اختر مرحلة مفتوحة وابدأ، وكل الشرح في <b>«معلومات اللعبة»</b>."
     : currentStage === 1
       ? "<b>المرحلة الأولى: الأبواب.</b> عشرة مهاجمين واحداً بعد واحد يعبرون خمس محطات ثم باب الخروج. " +
         "وزّع مدافعيك، وحرّك مدافعاً داخل محطته بعد كل دخول آمن، وبين مهاجم وآخر أعد التمركز أو أبقه. " +
@@ -4196,7 +4260,6 @@ function render(){
             : currentStage === 7
               ? "الأخيرة: الرشاشات — " + st.teamSize + " ضد " + st.teamSize
               : "الخامسة: السير على الحبل — 10";
-  el("methodCard").hidden = !(currentStage === 1 && st.phase === "setup");
   renderPath();
   if (currentStage === 1) renderDoorsMap(st);
   else if (currentStage === 2) renderStonesMap(st);
@@ -4206,7 +4269,17 @@ function render(){
   else if (currentStage === 7) renderWaterMap(st);
   else renderRopeMap(st);
   renderPhase();
+  var focusBar = el("map").querySelector(".focus-bar");
+  var focusSlot = el("focusSlot");
+  focusSlot.innerHTML = "";
+  if (focusBar) focusSlot.appendChild(focusBar);
+  syncActionBar();
   saveProgress();
+}
+function syncActionBar(){
+  var bar = el("actionbar");
+  if (!bar || bar.hidden) return;
+  document.documentElement.style.setProperty("--actionbar-h", bar.offsetHeight + "px");
 }
 
 function freshStageState(n, training){
@@ -5806,18 +5879,12 @@ el("mainAction").addEventListener("click", function(){
     restartStage();
   }
 });
-el("backBtn").addEventListener("click", showCampaign);
-el("detailsBtn").addEventListener("click", openDrawer);
+el("backBtn").addEventListener("click", function(){ hideOverlay("settingsOverlay"); showCampaign(); });
+el("detailsBtn").addEventListener("click", function(){ hideOverlay("settingsOverlay"); openDrawer(); });
 el("drawerClose").addEventListener("click", closeDrawer);
 el("drawerBackdrop").addEventListener("click", closeDrawer);
-el("stripToggle").addEventListener("click", function(){
-  var strip = el("phaseStrip");
-  var expanded = strip.classList.toggle("expanded");
-  this.setAttribute("aria-expanded", expanded ? "true" : "false");
-  this.textContent = expanded ? "طيّ النص" : "النص كاملاً";
-});
-el("restartBtn").addEventListener("click", restartStage);
-el("newCampaignTopBtn").addEventListener("click", askNewCampaign);
+el("restartBtn").addEventListener("click", function(){ hideOverlay("settingsOverlay"); restartStage(); });
+el("newCampaignTopBtn").addEventListener("click", function(){ hideOverlay("settingsOverlay"); askNewCampaign(); });
 el("confirmNewCampaignBtn").addEventListener("click", newCampaign);
 el("cancelNewCampaignBtn").addEventListener("click", function(){
   hideOverlay("confirmOverlay");
@@ -5851,10 +5918,7 @@ el("startBtn").addEventListener("click", function(){
   buzz(40);
   render();
 });
-el("splashRulesBtn").addEventListener("click", function(){
-  buildRules();
-  showOverlay("rulesOverlay");
-});
+el("splashRulesBtn").addEventListener("click", openInfo);
 el("passBtn").addEventListener("click", function(){
   hideOverlay("passOverlay");
   sfx("place");
@@ -5892,7 +5956,37 @@ function buildRules(){
   rows += "<tr><td>" + CONFIG.exitName + "</td><td>1</td><td>0</td><td>—</td><td>—</td><td>—</td></tr>";
   el("rulesTable").innerHTML = rows;
 }
-el("rulesBtn").addEventListener("click", function(){ buildRules(); showOverlay("rulesOverlay"); });
+function openInfo(){
+  buildRules();
+  var cur = el("infoCurrent");
+  if (view === "game"){
+    cur.hidden = false;
+    el("infoCurrentTitle").textContent = "شرح ما أنت فيه الآن: " + el("phaseTitle").textContent;
+    el("infoCurrentText").innerHTML = el("phaseText").innerHTML;
+  } else {
+    cur.hidden = true;
+  }
+  showOverlay("rulesOverlay");
+  el("closeRulesTop").focus();
+}
+function openSettings(){
+  syncSetupUI();
+  renderHUD();
+  showOverlay("settingsOverlay");
+  el("settingsCloseTop").focus();
+}
+function closeSettings(){ hideOverlay("settingsOverlay"); syncActionBar(); }
+el("rulesBtn").addEventListener("click", openInfo);
+el("gameInfoBtn").addEventListener("click", openInfo);
+el("settingsBtn").addEventListener("click", openSettings);
+el("gameSettingsBtn").addEventListener("click", openSettings);
+el("settingsCloseTop").addEventListener("click", closeSettings);
+el("settingsDoneBtn").addEventListener("click", closeSettings);
+el("settingsOverlay").addEventListener("click", function(e){
+  if (e.target === this) closeSettings();
+});
+window.addEventListener("resize", syncActionBar);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncActionBar);
 el("closeRules").addEventListener("click", function(){ hideOverlay("rulesOverlay"); });
 el("closeRulesTop").addEventListener("click", function(){ hideOverlay("rulesOverlay"); });
 el("rulesOverlay").addEventListener("click", function(e){
@@ -5902,6 +5996,7 @@ document.addEventListener("keydown", function(e){
   if (e.key === "Escape"){
     hideOverlay("rulesOverlay");
     hideOverlay("confirmOverlay");
+    hideOverlay("settingsOverlay");
     closeDrawer();
   }
   if ((e.key === " " || e.key === "Spacebar") && view === "game" &&
