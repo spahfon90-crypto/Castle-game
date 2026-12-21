@@ -1,0 +1,15 @@
+لعبة الحصن - الملف الكامل النهائي
+================================
+للعب مباشرة: افتح castle-game.html في المتصفح.
+
+لاستخراج APK من GitHub:
+1. أنشئ مستودعا جديدا في GitHub.
+2. ارفع محتويات هذا المجلد كما هي إلى جذر المستودع: castle-game.html ومجلد .github ومجلد resources وبقية الملفات.
+3. ادفع إلى فرع main أو شغل Workflow يدويا من Actions ثم Build Castle Game APK ثم Run workflow.
+4. بعد نجاح البناء حمل Artifact باسم castle-game-apk وداخله app-debug.apk.
+5. ثبت app-debug.apk على هاتف أندرويد.
+
+- أيقونة التطبيق وشاشة البداية تولدان من resources/icon.png و resources/splash.png.
+- هذا APK تجريبي للتثبيت المباشر، وليس نسخة نشر رسمية على Google Play.
+- البناء يستخدم Node 20 و Java 21 مع Capacitor 7.
+- التقدم والإنجازات وأفضل نتيجة تحفظ على نفس الجهاز.
